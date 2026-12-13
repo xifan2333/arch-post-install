@@ -136,10 +136,9 @@ for i in $(seq 1 9); do
 	paddy map normal "Super+Shift" "$i" set-view-tags "$tags"
 done
 
-# Quick Tag Toggle (Super + Tab) & Window Thumbnail Switcher (Alt + Tab)
-paddy map normal Super Tab focus-previous-tags
+# Window Thumbnail Overview Switcher (Super + Tab) & Send to Previous Tag (Super + Shift + Tab)
+paddy map normal Super Tab spawn uwsm app -t service -- custom-windows
 paddy map normal "Super+Shift" Tab send-to-previous-tags
-paddy map normal Alt Tab spawn uwsm app -t service -- custom-windows
 
 # View All Tags (Super + =)
 paddy map normal Super equal set-focused-tags 511
