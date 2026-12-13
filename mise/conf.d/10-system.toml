@@ -45,7 +45,7 @@ enabled = true
 state = "stopped"
 enabled = false
 
-# Direct seamless auto-login service to River with xrwm (bypassing DM and Shell)
+# Direct seamless auto-login service to River with paddy (bypassing DM and Shell)
 [bootstrap.files."/etc/systemd/system/arch-seamless-login.service"]
 source = "../systemd/system/arch-seamless-login.service"
 owner = "root"

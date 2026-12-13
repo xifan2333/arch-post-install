@@ -9,7 +9,7 @@
 
 # Compositor & Wayland Desktop Core
 "pacman:river" = "latest"
-"aur:xrwm-bin" = "latest"
+"aur:paddy-bin" = "latest"
 "pacman:uwsm" = "latest"
 "pacman:swaybg" = "latest"
 "pacman:hyprlock" = "latest"

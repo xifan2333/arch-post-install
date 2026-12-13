@@ -270,9 +270,9 @@ reload_apps() {
 		nvim --server "$sock" --remote-send '<Cmd>doautocmd User LazyReload<CR>' >&2
 	done <"$stage/nvim-sockets"
 	if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
-		require xrwm
+		require paddy
 		# The compositor can remain available while its independent WM is offline.
-		if xrwm status >/dev/null 2>&1; then "$STATE_DIR/xrwm.sh" >&2; fi
+		if paddy ping >/dev/null 2>&1; then "$STATE_DIR/paddy.sh" >&2; fi
 	fi
 }
 apply_theme() (

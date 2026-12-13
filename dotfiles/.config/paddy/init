@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# arch:summary=Initialize xrwm desktop layout, rules, and background services
+# arch:summary=Initialize paddy desktop layout, rules, and background services
 # ==============================================================================
-# xrwm — River 0.4+ Window Manager Configuration
+# paddy — River 0.4+ Window Manager Configuration
 # Modular architecture: init -> rules, bindings, theme
 # ==============================================================================
 set -euo pipefail
@@ -14,32 +14,30 @@ if [[ -x /usr/lib/systemd/user-environment-generators/30-systemd-environment-d-g
 	set +a
 fi
 
-XRWM_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/xrwm"
+PADDY_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/paddy"
 
 # 1. 基础布局与间隙 (Layout & Gaps)
-xrwm view-padding 4
-xrwm main-ratio 0.55
-xrwm stack-ratio 0.50
-xrwm main-count 1
-xrwm main-location left
-xrwm default-attach-mode bottom
+paddy view-padding 4
+paddy main-ratio 0.55
+paddy stack-ratio 0.50
+paddy main-count 1
+paddy main-location left
+paddy default-attach-mode bottom
 
-# 2. 边框、焦点策略与动画引擎 (Policies & Animations)
-xrwm border-width 2
-xrwm focus-follows-cursor normal
-xrwm set-cursor-warp on-output-change
-xrwm animation false
-xrwm animation-duration 150
+# 2. 边框与焦点策略 (Policies)
+paddy border-width 2
+paddy focus-follows-cursor normal
+paddy set-cursor-warp on-output-change
 
 # 3. 模块化加载窗口规则与快捷键全集
-if [[ -f "$XRWM_CONFIG/rules" ]]; then
+if [[ -f "$PADDY_CONFIG/rules" ]]; then
 	# shellcheck source=/dev/null
-	source "$XRWM_CONFIG/rules"
+	source "$PADDY_CONFIG/rules"
 fi
 
-if [[ -f "$XRWM_CONFIG/bindings" ]]; then
+if [[ -f "$PADDY_CONFIG/bindings" ]]; then
 	# shellcheck source=/dev/null
-	source "$XRWM_CONFIG/bindings"
+	source "$PADDY_CONFIG/bindings"
 fi
 
 # 4. Publish the compositor environment to the required UWSM session.
@@ -50,13 +48,13 @@ fi
 uwsm finalize
 
 # 5. 模块化自启后台服务 (统一由 uwsm 管理生命周期与 cgroup)
-if [[ -f "$XRWM_CONFIG/autostart" ]]; then
+if [[ -f "$PADDY_CONFIG/autostart" ]]; then
 	# shellcheck source=/dev/null
-	source "$XRWM_CONFIG/autostart"
+	source "$PADDY_CONFIG/autostart"
 fi
 
 # 6. 执行动态主题色彩钩子 (边框色跟随 22 款主题联动)
-theme_xrwm="${XDG_STATE_HOME:-$HOME/.local/state}/theme/xrwm.sh"
-if [[ -x "$theme_xrwm" ]]; then
-	"$theme_xrwm" &
+theme_paddy="${XDG_STATE_HOME:-$HOME/.local/state}/theme/paddy.sh"
+if [[ -x "$theme_paddy" ]]; then
+	"$theme_paddy" &
 fi

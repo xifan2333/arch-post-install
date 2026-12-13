@@ -7,9 +7,9 @@ This reference documents the River 0.4+ desktop architecture, component boundari
 ## 1. Compositor vs. Window Manager Separation
 
 River 0.4+ is a non-monolithic Wayland compositor:
-- **`river` (Compositor)**: Strictly responsible for KMS/DRM rendering, display outputs, Wayland server, and protocol extensions (`river -c xrwm`). It has NO built-in window tiling logic and does NOT provide `riverctl`.
-- **`xrwm` (Window Manager Client)**: An independent dedicated window manager implementing `river-window-management-v1`. It controls window layouts, tiling policy, window borders, and keybindings. If the WM crashes, client applications remain running.
-- **`~/.config/xrwm/init`**: The session startup executable. It initializes desktop layout, borders, window rules (`~/.config/xrwm/rules`), keybindings (`~/.config/xrwm/bindings`), and background services (`~/.config/xrwm/autostart`).
+- **`river` (Compositor)**: Strictly responsible for KMS/DRM rendering, display outputs, Wayland server, and protocol extensions (`river -c paddy`). It has NO built-in window tiling logic and does NOT provide `riverctl`.
+- **`paddy` (Window Manager Client)**: An independent dedicated window manager implementing `river-window-management-v1`. It controls window layouts, tiling policy, window borders, and keybindings. If the WM crashes, client applications remain running.
+- **`~/.config/paddy/init`**: The session startup executable. It initializes desktop layout, borders, window rules (`~/.config/paddy/rules`), keybindings (`~/.config/paddy/bindings`), and background services (`~/.config/paddy/autostart`).
 
 ---
 
@@ -18,7 +18,7 @@ River 0.4+ is a non-monolithic Wayland compositor:
 | Component | Software | Role & Philosophy |
 | :--- | :--- | :--- |
 | **Compositor** | `river` (0.4.8+) | Zig-based, wlroots 0.20, frame-perfect |
-| **Window Manager** | `xrwm` (AUR `xrwm-bin`) | Dedicated Wayland tiling WM client (`dotfiles/.config/xrwm/`), dwm-inspired tiling (master-stack), lightweight, low memory |
+| **Window Manager** | `paddy` (AUR `paddy-bin`) | Dedicated Wayland tiling WM client (`dotfiles/.config/paddy/`), dwm-inspired tiling (master-stack), lightweight, low memory |
 | **Terminal** | `foot` | Millisecond cold boot, Wayland-native, < 10 MB base memory |
 | **Launcher / Menu** | `fuzzel` / `bemenu` | Dynamic stdin/stdout pipe menu, instant launch |
 | **Status Bar** | `waybar` (or layer bar) | Pure presentation reading `$XDG_RUNTIME_DIR/state/*.json` |
@@ -44,11 +44,11 @@ The declarative system service
 starts the TTY1 graphical session through UWSM, without a display manager or login-shell launch hook:
 
 ```ini
-ExecStart=/usr/bin/uwsm start -- river -c xrwm
+ExecStart=/usr/bin/uwsm start -- river -c paddy
 ```
 
 UWSM owns the graphical session's systemd user units and activation environment.
-`dotfiles/.config/xrwm/init` calls `uwsm finalize` as part of session initialization.
+`dotfiles/.config/paddy/init` calls `uwsm finalize` as part of session initialization.
 
 Application launch and lifecycle changes must follow
 [`principles.md` §1.4](../../arch-dev/references/principles.md): independent desktop
@@ -58,7 +58,7 @@ Helpers inherit the application unit. Reload and stop operations use the native
 application interface or the correct unit and process target. Missing required
 UWSM is an error; direct-launch fallback is forbidden.
 
-The xrwm bindings, Fuzzel launch prefix, desktop overlays, and media tools now
+The paddy bindings, Fuzzel launch prefix, desktop overlays, and media tools now
 call `uwsm app` directly and use native `systemctl --user` lifecycle operations.
 Autostart reuses native Waybar and Fcitx5 services and names the
 clipboard, idle, and authentication-agent services explicitly. Font/theme

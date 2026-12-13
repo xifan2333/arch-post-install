@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# arch:summary=Configure paddy keyboard and pointer bindings
+# paddy keybindings and pointer configuration
+set -euo pipefail
+
+# ===========================================================================
+# 1. Core Applications (Super + Key)
+# ===========================================================================
+
+# Terminal (Return)
+paddy map normal Super Return spawn uwsm app -t service -- ftty
+paddy map normal "Super+Shift" Return zoom
+
+# Application Launcher (Space) & Floating / Scratchpad Controls
+paddy map normal Super Space spawn sh -c 'if systemctl --user is-active --quiet custom-launcher.service; then systemctl --user stop custom-launcher.service; else uwsm app -t service -u custom-launcher.service -p PartOf=graphical-session.target -- fuzzel; fi'
+paddy map normal "Super+Alt" Space toggle-focused-tags 2147483648
+paddy map normal Alt Space toggle-floating-views
+
+# Browser (B)
+paddy map normal Super B spawn uwsm app -t service -- "${BROWSER:-chromium}"
+
+# File Manager (E)
+paddy map normal Super E spawn uwsm app -t service -- pcmanfm
+paddy map normal "Super+Shift" E spawn uwsm app -t service -- ftty -e yazi
+
+# Clipboard (V)
+paddy map normal Super V spawn uwsm app -t service -- custom-clipboard
+
+# Network (N)
+paddy map normal Super N spawn uwsm app -t service -- custom-wifi
+
+# ===========================================================================
+# 2. Window Lifecycle & Layout Management
+# ===========================================================================
+
+# Window Close (Q / W) & Session Exit
+paddy map normal Super Q close
+paddy map normal Super W close
+paddy map normal "Super+Shift" Q spawn uwsm stop
+
+# Fullscreen & Floating (F = Fullscreen, P = Pin / Float)
+paddy map normal Super F toggle-fullscreen
+paddy map normal None F11 toggle-fullscreen
+paddy map normal Super P toggle-float
+
+# Window Manager Reload (R = Reload)
+paddy map normal "Super+Shift" R reload
+
+# Layout Placement Orientation (Instant response)
+paddy map normal Super Y main-location left
+paddy map normal Super U main-location top
+
+# ===========================================================================
+# 3. Window Navigation & Geometry (Directional Arrow Keys)
+# ===========================================================================
+
+# Focus Navigation (Super + Arrow Keys / Vim HJKL)
+paddy map normal Super Left focus-view left
+paddy map normal Super Right focus-view right
+paddy map normal Super Up focus-view previous
+paddy map normal Super Down focus-view next
+paddy map normal Super H focus-view left
+paddy map normal Super J focus-view next
+paddy map normal Super K focus-view previous
+paddy map normal Super L focus-view right
+
+# Layout Proportions (Super + Alt + Arrow Keys)
+paddy map normal "Super+Alt" Left main-ratio -0.05
+paddy map normal "Super+Alt" Right main-ratio +0.05
+paddy map normal "Super+Alt" Up stack-ratio +0.05
+paddy map normal "Super+Alt" Down stack-ratio -0.05
+
+# Window Swapping (Super + Control + Arrow Keys / Vim HJKL)
+paddy map normal "Super+Control" Left swap left
+paddy map normal "Super+Control" Right swap right
+paddy map normal "Super+Control" Up swap up
+paddy map normal "Super+Control" Down swap down
+paddy map normal "Super+Control" H swap left
+paddy map normal "Super+Control" J swap down
+paddy map normal "Super+Control" K swap up
+paddy map normal "Super+Control" L swap right
+
+# Multi-Monitor Output Management
+paddy map normal Super Period focus-output next
+paddy map normal Super Comma focus-output previous
+paddy map normal "Super+Shift" Period send-to-output next
+paddy map normal "Super+Shift" Comma send-to-output previous
+
+# ===========================================================================
+# 4. Pop-up Menus & Selectors (Super + Control + Key)
+# ===========================================================================
+
+# Recording Options Menu
+paddy map normal "Super+Control" G spawn uwsm app -t service -- custom-record menu
+
+# ===========================================================================
+# 5. On-Screen Overlay HUD Suite (Super + Alt + Key)
+# ===========================================================================
+
+# Keys Overlay (K = Keystrokes)
+paddy map normal "Super+Alt" K spawn uwsm app -t service -- custom-keystrokes toggle
+
+# Camera PIP Overlay (V = Video / Camera)
+paddy map normal "Super+Alt" V spawn uwsm app -t service -- custom-camera toggle
+
+# Captions Overlay (C = Captions)
+paddy map normal "Super+Alt" C spawn uwsm app -t service -- custom-captions toggle
+
+# Title Overlay (T = Title)
+paddy map normal "Super+Alt" T spawn uwsm app -t service -- custom-title toggle
+
+# ===========================================================================
+# 6. Screen Recording & Live Streaming (G = Grab / Record / Stream)
+# ===========================================================================
+
+# Screen Recording via Portal
+paddy map normal Super G spawn uwsm app -t service -- custom-record toggle record
+
+# Live Stream Push via Portal
+paddy map normal "Super+Shift" G spawn uwsm app -t service -- custom-record toggle stream
+
+# ===========================================================================
+# 7. Title HUD Direct Actions (T)
+# ===========================================================================
+
+paddy map normal Super T spawn uwsm app -t service -- custom-title edit
+paddy map normal "Super+Shift" T spawn uwsm app -t service -- custom-title clear
+
+# ===========================================================================
+# 8. Workspace Tags (1 - 9, 0, Tab)
+# ===========================================================================
+
+for i in $(seq 1 9); do
+	tags=$((1 << (i - 1)))
+	paddy map normal Super "$i" set-focused-tags "$tags"
+	paddy map normal "Super+Shift" "$i" set-view-tags "$tags"
+done
+
+# Quick Tag Toggle (Super + Tab)
+paddy map normal Super Tab focus-previous-tags
+paddy map normal "Super+Shift" Tab send-to-previous-tags
+
+# View All Tags (Super + =)
+paddy map normal Super equal set-focused-tags 511
+
+# Pin Window to All Tags (Super + -)
+paddy map normal Super minus set-view-tags 511
+
+# Scratchpad Tag 32 (Super + 0)
+paddy map normal Super 0 toggle-focused-tags 2147483648
+paddy map normal "Super+Shift" 0 set-view-tags 2147483648
+
+# ===========================================================================
+# 9. Pointer Bindings (Mouse)
+# ===========================================================================
+
+paddy map-pointer normal Super BTN_LEFT move-view
+paddy map-pointer normal Super BTN_RIGHT resize-view
+paddy map-pointer normal Super BTN_MIDDLE toggle-float
+
+# ===========================================================================
+# 10. Hardware, Multimedia & Screenshots
+# ===========================================================================
+
+# Screen Locker & Power Menu
+paddy map normal Super Escape spawn custom-power lock
+paddy map normal "Super+Shift" Escape spawn uwsm app -t service -- custom-power
+
+# Screenshots (Print family)
+paddy map normal None Print spawn uwsm app -t service -- custom-capture area
+paddy map normal Shift Print spawn uwsm app -t service -- custom-capture full
+paddy map normal Super Print spawn uwsm app -t service -- custom-capture
+paddy map normal "Super+Shift" S spawn uwsm app -t service -- custom-capture edit
+paddy map normal "Super+Shift" Print spawn uwsm app -t service -- custom-capture color
+paddy map normal Control Print spawn uwsm app -t service -- custom-capture preview
+
+# Volume Controls via PipeWire
+paddy map normal None XF86AudioRaiseVolume spawn wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+paddy map normal None XF86AudioLowerVolume spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+paddy map normal None XF86AudioMute spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+paddy map normal None XF86AudioMicMute spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+# Backlight Controls via brightnessctl
+paddy map normal None XF86MonBrightnessUp spawn brightnessctl set +5%
+paddy map normal None XF86MonBrightnessDown spawn brightnessctl set 5%-
+
+# Media Playback Controls
+paddy map normal None XF86AudioPlay spawn playerctl play-pause
+paddy map normal None XF86AudioNext spawn playerctl next
+paddy map normal None XF86AudioPrev spawn playerctl previous

@@ -41,7 +41,7 @@ neither a dictionary nor jq.
   If the stored theme is removed, explicitly choose a replacement with `set <name>`
   before rerunning bootstrap; a failed refresh does not change the selection.
   Theme refresh preserves existing GTK font settings and uses native reloads or
-  signals to service main processes. WM colors refresh only when the native xrwm
+  signals to service main processes. WM colors refresh only when the native paddy
   status query confirms that its IPC endpoint is available. No application is
   restarted for a theme change.
 - `custom-record` controls mutually exclusive recording and streaming modes.

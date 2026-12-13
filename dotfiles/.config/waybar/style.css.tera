@@ -86,8 +86,19 @@ window#waybar {
     color: @fg_bright;
 }
 
+/* Collapsed Workspace Floating Windows Indicator */
+#custom-paddy-floating.hidden {
+    padding: 0 8px;
+    color: @yellow;
+    font-weight: bold;
+}
+
+#custom-paddy-floating.empty {
+    padding: 0;
+}
+
 /* Focused Window Title */
-#custom-xrwm-window {
+#custom-paddy-window {
     padding: 0 12px;
     color: @fg_dark;
     font-style: italic;

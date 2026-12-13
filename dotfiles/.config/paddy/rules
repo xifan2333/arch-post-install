@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# arch:summary=Configure paddy window rules, floating dialogs, and decorations
+# paddy window rules configuration
+set -euo pipefail
+
+# Server-side decorations (SSD) for all client windows
+paddy rule-add -app-id "*" ssd
+
+# Utility floating dialogs & terminal popups
+paddy rule-add -app-id "ftty-float" float
+paddy rule-add -app-id "ftty-float" dimensions 960 540
+
+paddy rule-add -app-id "lxqt-openssh-askpass" float
+paddy rule-add -app-id "lxqt-openssh-askpass" dimensions 400 200
+
+# Instant messaging clients (keep chat windows out of the tiling layout)
+paddy rule-add -app-id "QQ" float
+paddy rule-add -app-id "QQ" dimensions 1000 680
+paddy rule-add -app-id "wechat" float
+paddy rule-add -app-id "wechat" dimensions 1000 680
+
+# File manager (browse without splitting the master column)
+paddy rule-add -app-id "pcmanfm" float
+paddy rule-add -app-id "pcmanfm" dimensions 1000 680
+
+# Media viewers & previews
+paddy rule-add -app-id "imv" float
+paddy rule-add -app-id "imv" dimensions 960 540
+
+paddy rule-add -app-id "mpv" float
+paddy rule-add -app-id "mpv" dimensions 960 540
+
+# Screenshot annotation
+paddy rule-add -app-id "com.gabm.satty" float
+paddy rule-add -app-id "satty" float
+
+# Webcam picture-in-picture overlay (mpv)
+paddy rule-add -app-id "pip-camera" float
+paddy rule-add -app-id "pip-camera" dimensions 185 185
+paddy rule-add -app-id "pip-camera" position 4 579
+paddy rule-add -app-id "pip-camera" tags 4294967295
+paddy rule-add -app-id "pip-camera" csd
+
+# Transparent desktop overlay HUDs (streaming & recording)
+paddy rule-add -app-id "wayhud" float
+paddy rule-add -app-id "wayhud" csd
+paddy rule-add -app-id "wayhud" tags 4294967295
+
+# Custom tools
+paddy rule-add -app-id "fuzzel" csd

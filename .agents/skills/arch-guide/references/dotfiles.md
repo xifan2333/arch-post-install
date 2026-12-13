@@ -13,7 +13,7 @@ Understanding the architectural boundary between `mise bootstrap` and `mise dot`
 | :--- | :--- | :--- |
 | **Scope** | **Entire Machine**: `/etc` privileged files, system packages (`pacman:` / `aur:`), systemd services, user groups, and login shell | **User `$HOME` Only**: `~/.config/`, `~/.local/` symlinks and `.tera` template rendering |
 | **Privilege** | Runs as user, elevates via `sudo` / `pkexec` when managing system files or services | **Pure user space**: Never requires or invokes `sudo` |
-| **When to Use** | **Machine provisioning**, kernel / driver updates, adding system packages (`20-packages.toml`), modifying systemd services (`10-system.toml`) | **Daily desktop development**, tweaking UI styles (Waybar, xrwm), writing scripts, inspecting home directory drift |
+| **When to Use** | **Machine provisioning**, kernel / driver updates, adding system packages (`20-packages.toml`), modifying systemd services (`10-system.toml`) | **Daily desktop development**, tweaking UI styles (Waybar, paddy), writing scripts, inspecting home directory drift |
 | **Overhead** | Heavier: queries package databases, checks service states, and runs full lifecycle hooks | Instantaneous: microsecond symlink traversal and unified diff generation |
 | **Execution Pipeline** | Master pipeline (Step 1 to 9). **`dotfiles apply` is invoked automatically as Step 4** within bootstrap. | Independent sub-pipeline: executes only file symlinking, template rendering, and `post-dotfiles` hooks. |
 

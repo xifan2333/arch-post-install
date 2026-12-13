@@ -1,5 +1,5 @@
 [Unit]
-Description=Direct Seamless Auto-Login to River with xrwm
+Description=Direct Seamless Auto-Login to River with paddy
 Documentation=https://github.com/xifan2333/arch-post-install
 Conflicts=getty@tty1.service
 After=systemd-user-sessions.service systemd-logind.service
@@ -7,7 +7,7 @@ PartOf=graphical.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/uwsm start -g -1 -- river -c xrwm
+ExecStart=/usr/bin/uwsm start -g -1 -- river -c paddy
 Restart=always
 RestartSec=2
 TTYPath=/dev/tty1
