@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# @name         custom-windows
+# @summary      Switch between open paddy windows with live thumbnails via Fuzzel
+# @version      1.0.0
+# @deps         paddy, paddy-thumbs, jq, fuzzel
+#
+# @description  Interactive Wayland window overview switcher for paddy.
+#               Captures live toplevel thumbnails into /dev/shm via paddy-thumbs
+#               and opens a Fuzzel dmenu picker across all tags and outputs.
+#
+# @usage        custom-windows [options]
+#
+# @options
+#   -h, --help  Show this help message and exit
+
+set -Eeuo pipefail
+shopt -s inherit_errexit
+trap 'exit 130' INT
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+	printf 'Usage: %s\n' "${0##*/}"
+	exit 0
+fi
+
+thumb_dir="$(mktemp -d /dev/shm/paddy-thumbs.XXXXXX)"
+trap 'rm -rf -- "$thumb_dir"' EXIT
+
+if command -v paddy-thumbs >/dev/null 2>&1; then
+	paddy-thumbs "$thumb_dir" 128 || true
+fi
+
+windows_json="$(paddy list-windows)"
+count="$(printf '%s' "$windows_json" | jq 'length')"
+if [[ "$count" -eq 0 ]]; then
+	exit 0
+fi
+
+mapfile -t ids < <(printf '%s' "$windows_json" | jq -r '.[] | (.identifier // (.id | tostring))')
+
+selection="$(
+	printf '%s' "$windows_json" | jq -r --arg dir "$thumb_dir" '
+		.[] |
+		(
+			if .tags == 4294967295 then "pin"
+			elif ((.tags / 2147483648 | floor) % 2) == 1 then "S"
+			else
+				([range(0; 9) | select(((.tags // 0) / pow(2; .) | floor) % 2 == 1) | (. + 1 | tostring)] | join(","))
+			end
+		) as $tag |
+		(.app_id // "window") as $app |
+		(.title // $app) as $title |
+		(.identifier // "") as $ident |
+		(if $ident != "" then ($dir + "/" + $ident + ".png," + $app) else $app end) as $icon |
+		"[\($tag)] \($app) — \($title)\u0000icon\u001f\($icon)"
+	' | fuzzel --dmenu --index --prompt="Window > " --line-height=64px --width=55
+)" || exit 0
+
+if [[ -n "$selection" && "$selection" =~ ^[0-9]+$ && "$selection" -lt "${#ids[@]}" ]]; then
+	paddy focus-window "${ids[$selection]}"
+fi
