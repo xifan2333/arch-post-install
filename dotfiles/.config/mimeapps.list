@@ -48,6 +48,8 @@ x-scheme-handler/mailto=chromium.desktop
 x-scheme-handler/karing=karing.desktop
 x-scheme-handler/magpie=magpie.desktop
 x-scheme-handler/ccswitch=magpie-ccswitch.desktop
+x-scheme-handler/antigravity=antigravity.desktop
 
 [Added Associations]
 text/markdown=obsidian.desktop;
+x-scheme-handler/antigravity=antigravity.desktop;
