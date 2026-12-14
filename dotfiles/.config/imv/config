@@ -1,3 +1,7 @@
+[options]
+width = 960
+height = 540
+
 [binds]
 
 # Print the current image file
