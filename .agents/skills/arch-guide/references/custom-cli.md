@@ -245,35 +245,38 @@ Start Streaming, and Stream Configuration while idle; while running it shows
 only the current mode's Stop action and Stream Configuration. Both menus use
 Nerd Font glyphs and selecting a row dispatches its numeric index.
 
-`start [record|stream]` defaults to recording. `full` remains an alias for
-`start record`; area recording has been removed. Local recordings use 60 fps,
-`-cr full -ffmpeg-video-opts "qp=10"`, and MP4 output. Streaming retains the
-direct fullscreen capture at native resolution (no portal picker), GPU H.264
-with no CPU fallback, 30 fps CFR, a two-second keyframe interval, and limited
-color range. Video defaults to 3500 kbps CBR; AAC audio defaults to 160 kbps
-(48 kHz stereo). The video menu offers 2500/3000/3500/4000/4500/6000 kbps,
-and audio offers 128/160/192 kbps. Saved profiles retain their selected rates.
-The encoder writes MKV into a private FIFO; FFmpeg copies the encoded streams
-into FLV and sends them to the configured destination without re-encoding.
-Both modes mix playback and the default microphone into one track
-with `-a 'default_output|default_input'`. The current default input is used,
-including an audio-processing source such as RNNoise when selected. Muting the
-default microphone also silences its contribution to the recording.
-A single transient user unit, `custom-record.service`, owns either the recording
-encoder or the streaming supervisor and its two workers. `Type=exec` checks
-executable startup; duplicate starts are refused. Either stream worker exiting
-unexpectedly fails the service and stops its peer, even if it exits with code 0.
-Streaming overrides UWSM's `ExitType=cgroup` with `ExitType=main` so supervisor
-exit triggers systemd cleanup even when a worker is stuck.
-The service uses SIGINT for graceful stop. Local recordings retain their
-no-SIGKILL policy; streaming allows systemd to terminate stuck workers after
-15 seconds. The stream FIFO lives in a session-owned `RuntimeDirectory` and is
-removed on stop, including forced termination. All starts/stops share one
-runtime lock. An explicit
-`toggle record` or `toggle stream` refuses to interrupt the other mode; an
-unqualified `toggle` stops whichever mode is active. Stop the current job before
-switching modes. Super+G and Super+Shift+G toggle their respective modes;
-Super+Ctrl+G and Waybar right-click open the shared menu.
+`start [record|stream]` defaults to local recording. `full` aliases `start record`.
+Local recordings use GPU Screen Recorder at 60 fps, full range and QP 10 in MP4.
+Streaming uses GPU H.264 at 30 fps CFR with a two-second keyframe interval.
+Both modes mix default playback and microphone audio into one track. Muting
+the default microphone silences its contribution.
+
+- RTMP and RTMPS use `wlrec` on the default output with native reconnection
+  and no forced color matrix. QP 27 is the default. Motion can raise bitrate
+  substantially. For a target bitrate, choose CBR in `custom-record config`.
+  Audio defaults to AAC at 128 kbps.
+- SRT retains GPU Screen Recorder in CBR mode and FFmpeg remuxing via a
+  private MKV FIFO. Only CBR choices appear for SRT.
+- A four-column history row stores server, key, video kbps and audio kbps.
+  It keeps the saved audio rate and video CBR target. RTMP uses QP 27 until
+  edited. Saving adds a fifth column with the selected QP or zero for CBR.
+  Starting a stream leaves the profile unchanged.
+
+One transient `custom-record.service` owns the active mode. For RTMP, the
+service reads the profile and runs `wlrec` as its main process. Its ticker
+uses `ss` to report `live` while the recorder has an established TCP connection
+and `reconnecting` otherwise. Verify stream acceptance on the platform itself.
+Treat recorder arguments as sensitive because they include the destination.
+
+Starts and stops share a runtime lock. Duplicate starts fail. The service
+uses SIGINT for graceful stop. Streaming allows forced termination after
+15 seconds. Local recording disables SIGKILL. The service runtime directory
+holds the reconnect marker and any SRT FIFO until cleanup.
+
+An explicit `toggle record` or `toggle stream` refuses to interrupt the other
+mode. An unqualified `toggle` stops the active mode. Stop before switching
+modes. Super+G and Super+Shift+G toggle their respective modes. Super+Ctrl+G
+and Waybar right-click open the shared menu.
 
 Status and duration use the unit's state, `CUSTOM_RECORD_MODE` environment entry,
 and the service MainPID. Waybar's `custom/screenrecord` module executes
