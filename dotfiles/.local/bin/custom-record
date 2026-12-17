@@ -2,8 +2,9 @@
 #
 # @name         custom-record
 # @summary      Record the screen or live stream through one session-owned service
-# @deps         systemctl, uwsm, gpu-screen-recorder, flock, notify-send, ps
-#               menu/config: fuzzel; stream: ffmpeg, custom-hardware, custom-danmaku
+# @deps         systemctl, uwsm, flock, notify-send, ps, custom-i18n
+#               RTMP: wlrec, ss; record/SRT: gpu-screen-recorder; SRT: ffmpeg, mkfifo
+#               menu/config: fuzzel; stream: custom-hardware, custom-danmaku
 # @usage        custom-record [status [text|waybar]|start [record|stream]|full|stop|toggle [record|stream]|menu|config [clear]]
 # @options      -h, --help  Print localized usage
 # @stdin        Unused; interactive configuration is explicit
@@ -61,6 +62,7 @@ HISTORY_FILE="$STATE_DIR/history.tsv"
 SAVE_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/screenrecords"
 FRAME_RATE=60
 STREAM_FRAME_RATE=30
+STREAM_VIDEO_QP=27
 STREAM_COLOR_RANGE=limited
 STREAM_KEY_INTERVAL=2
 STREAM_INITIAL_DELAY=2
@@ -322,6 +324,54 @@ record_run() {
 	return "$rc"
 }
 
+# wlrec owns reconnects. The service PID becomes wlrec after exec.
+rtmp_ticker() {
+	local pid="$1" marker="$RUNTIME_DIRECTORY/reconnecting" sockets
+	while kill -0 "$pid" 2>/dev/null; do
+		sockets=$(ss -Htnp state established)
+		if [[ "$sockets" == *"pid=$pid,"* ]]; then
+			if [[ -f "$marker" ]]; then rm -f -- "$marker"; fi
+		elif [[ ! -f "$marker" ]]; then
+			touch "$marker"
+		fi
+		signal_waybar
+		sleep 1
+	done
+}
+
+rtmp_run() {
+	local output
+	require_service_owner
+	require wlrec ss
+	[[ -n "${RUNTIME_DIRECTORY:-}" && -d "$RUNTIME_DIRECTORY" ]] || die 1 cli_unavailable name=RUNTIME_DIRECTORY
+	# Keep the key out of the unit definition and the recorder banner out of the journal.
+	HISTORY_FILE="$1"
+	read_records
+	[[ -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
+	case "$current_server" in rtmp://* | rtmps://*) ;; *) die 1 cli_unavailable name=server ;; esac
+	output=$(stream_target)
+	touch "$RUNTIME_DIRECTORY/reconnecting"
+	rtmp_ticker "$$" &
+	exec wlrec record -f "$STREAM_FRAME_RATE" --cfr --keyint "$STREAM_KEY_INTERVAL" \
+		-q "$STREAM_VIDEO_QP" --audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
+		--audio-bitrate "$((current_audio * 1000))" -o "$output" >/dev/null 2> >(redact_stream_log)
+}
+
+redact_stream_log() {
+	local line
+	while IFS= read -r line; do
+		printf '%s\n' "${line//"$current_key"/***}" >&2
+	done
+}
+
+stream_target() {
+	if [[ "$current_key" == \?* || "$current_server" == */ ]]; then
+		printf '%s%s' "$current_server" "$current_key"
+	else
+		printf '%s/%s' "$current_server" "$current_key"
+	fi
+}
+
 stream_run() {
 	local video="$1" audio="$2" output="$3" fifo encoder mux ticker
 	local retries=0 session_start=0 session_duration=0 delay="$STREAM_INITIAL_DELAY"
@@ -390,21 +440,27 @@ start_recording() {
 	local -a capture hooks=()
 	read_state
 	case "$active_state" in active | activating | deactivating) die 1 record_busy ;; esac
-	require uwsm gpu-screen-recorder notify-send readlink
+	require uwsm notify-send readlink
 	self=$(readlink -f -- "${BASH_SOURCE[0]}")
 	self="${self//\\/\\\\}"
 	self="${self//\"/\\\"}"
 	recorder="$self"
 	if [[ "$requested" == stream ]]; then
-		require ffmpeg custom-hardware custom-danmaku mkfifo
+		require custom-hardware custom-danmaku
 		read_records
 		[[ -n "$current_server" && -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
-		case "$current_server" in rtmp://* | rtmps://* | srt://*) ;; *) die 1 cli_unavailable name=server ;; esac
-		if [[ "$current_key" == \?* || "$current_server" == */ ]]; then
-			output="$current_server$current_key"
-		else output="$current_server/$current_key"; fi
+		case "$current_server" in
+		rtmp://* | rtmps://*)
+			require wlrec ss
+			capture=(rtmp-run "$HISTORY_FILE")
+			;;
+		srt://*)
+			require gpu-screen-recorder ffmpeg mkfifo
+			capture=(stream-run "$current_video" "$current_audio" "$(stream_target)")
+			;;
+		*) die 1 cli_unavailable name=server ;;
+		esac
 		send_sigkill=yes
-		capture=(stream-run "$current_video" "$current_audio" "$output")
 		# ':' suppresses variable expansion in the hooks; quote the executable.
 		# Override UWSM's ExitType=cgroup so supervisor exit also stops its peers.
 		hooks=(-p ExitType=main -p RuntimeDirectory=custom-record -p RuntimeDirectoryMode=0700
@@ -413,6 +469,7 @@ start_recording() {
 			-p "ExecStartPost=:\"$self\" stream-ready"
 			-p "ExecStopPost=:\"$self\" service-cleanup")
 	else
+		require gpu-screen-recorder
 		output="$SAVE_DIR/screenrecord-$(date +%Y%m%d_%H%M%S_%N).mp4"
 		capture=(record-run -w screen -f "$FRAME_RATE" -cr "$COLOR_RANGE" -ffmpeg-video-opts "qp=$VIDEO_QP" -c mp4
 			-a 'default_output|default_input' -o "$output")
@@ -552,6 +609,7 @@ main() {
 		if (($#)); then [[ "$1" == clear ]] || usage_error; fi
 		;;
 	record-run) (($# >= 1)) || usage_error ;;
+	rtmp-run) (($# == 1)) || usage_error ;;
 	stream-run)
 		(($# == 3)) || usage_error
 		[[ "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[1-9][0-9]*$ && -n "$3" ]] || usage_error
@@ -594,6 +652,10 @@ main() {
 		;;
 	record-run)
 		record_run "$@"
+		return
+		;;
+	rtmp-run)
+		rtmp_run "$@"
 		return
 		;;
 	stream-run)

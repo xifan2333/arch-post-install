@@ -21,6 +21,8 @@
 "pacman:grim" = "latest"
 "pacman:slurp" = "latest"
 "pacman:gpu-screen-recorder" = "latest"
+"aur:wlrec-bin" = "latest"
+"pacman:iproute2" = "latest"
 "pacman:ffmpeg" = "latest"
 "pacman:wl-clipboard" = "latest"
 "pacman:cliphist" = "latest"
