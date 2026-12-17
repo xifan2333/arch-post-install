@@ -243,10 +243,12 @@ config_menu() {
 			server_display="${server_display%%\?*}"
 		fi
 		if [[ -n "$current_key" ]]; then key_display=$(t state_configured); fi
-		rows=("  󰒓  $(t livestream_cfg_server): $server_display"
-		"  󰌆  $(t livestream_cfg_key): $key_display"
-		"  󰕧  $(t livestream_cfg_video_mode): $(video_label)"
-		"  󰓃  $(t livestream_cfg_audio_kbps): $current_audio kbps")
+		rows=(
+			"  󰒓  $(t livestream_cfg_server): $server_display"
+			"  󰌆  $(t livestream_cfg_key): $key_display"
+			"  󰕧  $(t livestream_cfg_video_mode): $(video_label)"
+			"  󰓃  $(t livestream_cfg_audio_kbps): $current_audio kbps"
+		)
 		if ((${#records[@]} > 1)); then rows+=("  󰋚  $(t livestream_history_title)"); fi
 		prompt=$(t livestream_prompt)
 		choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt" "${#rows[@]}")
