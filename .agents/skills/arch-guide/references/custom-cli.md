@@ -252,14 +252,16 @@ Both modes mix default playback and microphone audio into one track. Muting
 the default microphone silences its contribution.
 
 - RTMP and RTMPS use `wlrec` on the default output with native reconnection
-  and no forced color matrix. QP 27 is the default. Motion can raise bitrate
-  substantially. For a target bitrate, choose CBR in `custom-record config`.
+  and no forced color matrix. Choose a fixed QP in `custom-record config`.
+  The default is QP 27. Motion can raise bitrate substantially.
   Audio defaults to AAC at 128 kbps.
 - SRT retains GPU Screen Recorder in CBR mode and FFmpeg remuxing via a
   private MKV FIFO. Only CBR choices appear for SRT.
-- A four-column history row stores server, key, video kbps and audio kbps.
-  It keeps the saved audio rate and video CBR target. RTMP uses QP 27 until
-  edited. Saving adds a fifth column with the selected QP or zero for CBR.
+- Each saved profile stores the server, key, video setting and audio kbps.
+  The video field holds `qp=27` (or another selected QP) for RTMP(S) and
+  numeric kbps for SRT. Older numeric RTMP(S) profiles use their fifth-field
+  QP when positive and default to QP 27 when absent or zero. Editing saves
+  the current row in the new format and preserves other history entries.
   Starting a stream leaves the profile unchanged.
 
 One transient `custom-record.service` owns the active mode. For RTMP, the
