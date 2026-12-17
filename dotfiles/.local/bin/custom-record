@@ -75,8 +75,9 @@ VIDEO_QP=10
 STOP_TIMEOUT=15
 STARTUP_DELAY=0.3
 DEFAULT_VIDEO_KBPS=3000
-DEFAULT_AUDIO_KBPS=192
+DEFAULT_AUDIO_KBPS=128
 MENU_LINES=8
+declare -ar VIDEO_QPS=(23 25 27 29 30)
 declare -ar VIDEO_RATES=(2500 3000 3500 4000 4500 6000)
 declare -ar AUDIO_RATES=(128 160 192 256)
 load_state='' active_state='' sub_state='' main_pid='' result='' record_mode=''
@@ -93,6 +94,7 @@ read_records() {
 	current_server=''
 	current_key=''
 	current_video="$DEFAULT_VIDEO_KBPS"
+	current_qp="$STREAM_VIDEO_QP"
 	current_audio="$DEFAULT_AUDIO_KBPS"
 	if ((${#records[@]})); then parse_record "${records[0]}"; fi
 }
@@ -104,7 +106,12 @@ parse_record() {
 	current_key="${rest%%$'\t'*}"
 	rest="${rest#*$'\t'}"
 	current_video="${rest%%$'\t'*}"
-	current_audio="${rest#*$'\t'}"
+	rest="${rest#*$'\t'}"
+	current_audio="${rest%%$'\t'*}"
+	# Legacy four-column profiles keep their bitrate for CBR. Zero explicitly selects CBR.
+	current_qp="$STREAM_VIDEO_QP"
+	if [[ "$rest" == *$'\t'* ]]; then current_qp="${rest#*$'\t'}"; fi
+	[[ "$current_qp" =~ ^(0|[1-9]|[1-4][0-9]|5[01])$ ]] || die 1 cli_unavailable name=history.tsv
 	[[ "$current_video" =~ ^[1-9][0-9]*$ && "$current_audio" =~ ^[1-9][0-9]*$ ]] || die 1 cli_unavailable name=history.tsv
 }
 write_records() (
@@ -118,7 +125,7 @@ write_records() (
 )
 save_current() {
 	[[ "$current_server$current_key" != *$'\t'* && "$current_server$current_key" != *$'\n'* ]] || usage_error
-	records[0]="$current_server"$'\t'"$current_key"$'\t'"$current_video"$'\t'"$current_audio"
+	records[0]="$current_server"$'\t'"$current_key"$'\t'"$current_video"$'\t'"$current_audio"$'\t'"$current_qp"
 	write_records
 }
 choose_index() {
@@ -148,25 +155,49 @@ edit_key() {
 	save_current
 	notify livestream_key_updated
 }
-edit_bitrate() {
-	local type="$1" prompt choice rate marker active
-	local -a rates rows=()
-	if [[ "$type" == video ]]; then
-		rates=("${VIDEO_RATES[@]}")
-		active="$current_video"
+video_label() {
+	if [[ "$current_server" == srt://* || "$current_qp" == 0 ]]; then
+		printf 'CBR %s kbps' "$current_video"
 	else
-		rates=("${AUDIO_RATES[@]}")
-		active="$current_audio"
+		printf 'QP %s' "$current_qp"
 	fi
-	prompt=$(t "livestream_cfg_${type}_kbps")
-	for rate in "${rates[@]}"; do
+}
+edit_video() {
+	local choice rate marker active
+	local -a rows=() qps=()
+	active=$(video_label)
+	if [[ "$current_server" != srt://* ]]; then qps=("${VIDEO_QPS[@]}"); fi
+	for rate in "${qps[@]}"; do
 		marker='  '
-		if [[ "$rate" == "$active" ]]; then marker='* '; fi
-		rows+=("${marker}󰕧  $rate kbps")
+		if [[ "$active" == "QP $rate" ]]; then marker='* '; fi
+		rows+=("${marker}󰕧  QP $rate")
 	done
-	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt: " "${#rates[@]}")
+	for rate in "${VIDEO_RATES[@]}"; do
+		marker='  '
+		if [[ "$active" == "CBR $rate kbps" ]]; then marker='* '; fi
+		rows+=("${marker}󰕧  CBR $rate kbps")
+	done
+	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$(t livestream_cfg_video_mode): " "${#rows[@]}")
 	[[ -n "$choice" ]] || return 0
-	if [[ "$type" == video ]]; then current_video="${rates[$choice]}"; else current_audio="${rates[$choice]}"; fi
+	if ((choice < ${#qps[@]})); then
+		current_qp="${qps[choice]}"
+	else
+		current_video="${VIDEO_RATES[choice - ${#qps[@]}]}"
+		if [[ "$current_server" != srt://* ]]; then current_qp=0; fi
+	fi
+	save_current
+}
+edit_audio() {
+	local choice rate marker
+	local -a rows=()
+	for rate in "${AUDIO_RATES[@]}"; do
+		marker='  '
+		if [[ "$rate" == "$current_audio" ]]; then marker='* '; fi
+		rows+=("${marker}󰓃  $rate kbps")
+	done
+	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$(t livestream_cfg_audio_kbps): " "${#rows[@]}")
+	[[ -n "$choice" ]] || return 0
+	current_audio="${AUDIO_RATES[choice]}"
 	save_current
 }
 history_menu() {
@@ -178,7 +209,7 @@ history_menu() {
 		host="${current_server#*://}"
 		host="${host%%/*}"
 		host="${host%%\?*}"
-		rows+=("  󰒓  $host (${current_video}k/${current_audio}k)")
+		rows+=("  󰒓  $host ($(video_label)/${current_audio}k)")
 	done
 	rows+=("  󰆴  $(t livestream_action_clear_history)")
 	prompt=$(t livestream_history_title)
@@ -214,13 +245,13 @@ config_menu() {
 		if [[ -n "$current_key" ]]; then key_display=$(t state_configured); fi
 		rows=("  󰒓  $(t livestream_cfg_server): $server_display"
 		"  󰌆  $(t livestream_cfg_key): $key_display"
-		"  󰕧  $(t livestream_cfg_video_kbps): $current_video kbps"
+		"  󰕧  $(t livestream_cfg_video_mode): $(video_label)"
 		"  󰓃  $(t livestream_cfg_audio_kbps): $current_audio kbps")
 		if ((${#records[@]} > 1)); then rows+=("  󰋚  $(t livestream_history_title)"); fi
 		prompt=$(t livestream_prompt)
 		choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt" "${#rows[@]}")
 		[[ -n "$choice" ]] || return 0
-		case "$choice" in 0) edit_server ;; 1) edit_key ;; 2) edit_bitrate video ;; 3) edit_bitrate audio ;; 4) history_menu ;; esac
+		case "$choice" in 0) edit_server ;; 1) edit_key ;; 2) edit_video ;; 3) edit_audio ;; 4) history_menu ;; esac
 	done
 }
 
@@ -341,6 +372,7 @@ rtmp_ticker() {
 
 rtmp_run() {
 	local output
+	local -a rate
 	require_service_owner
 	require wlrec ss
 	[[ -n "${RUNTIME_DIRECTORY:-}" && -d "$RUNTIME_DIRECTORY" ]] || die 1 cli_unavailable name=RUNTIME_DIRECTORY
@@ -350,10 +382,15 @@ rtmp_run() {
 	[[ -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
 	case "$current_server" in rtmp://* | rtmps://*) ;; *) die 1 cli_unavailable name=server ;; esac
 	output=$(stream_target)
+	if [[ "$current_qp" == 0 ]]; then
+		rate=(-b "$((current_video * 1000))" --video-opt rc_mode=CBR)
+	else
+		rate=(-q "$current_qp")
+	fi
 	touch "$RUNTIME_DIRECTORY/reconnecting"
 	rtmp_ticker "$$" &
 	exec wlrec record -f "$STREAM_FRAME_RATE" --cfr --keyint "$STREAM_KEY_INTERVAL" \
-		-q "$STREAM_VIDEO_QP" --audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
+		"${rate[@]}" --audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
 		--audio-bitrate "$((current_audio * 1000))" -o "$output" >/dev/null 2> >(redact_stream_log)
 }
 
@@ -592,7 +629,7 @@ menu() {
 	esac
 }
 main() {
-	local action="${1:-status}" requested lock self current_server current_key current_video current_audio
+	local action="${1:-status}" requested lock self current_server current_key current_video current_audio current_qp
 	local -a records=()
 	if (($#)); then shift; fi
 	case "$action" in

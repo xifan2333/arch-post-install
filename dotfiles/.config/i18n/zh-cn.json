@@ -62,7 +62,7 @@
   "livestream_cfg_title": "推流设置",
   "livestream_cfg_server": "服务器",
   "livestream_cfg_key": "密钥",
-  "livestream_cfg_video_kbps": "视频码率",
+  "livestream_cfg_video_mode": "视频画质 / 码率",
   "livestream_cfg_audio_kbps": "音频码率",
   "state_configured": "已设置",
   "state_unconfigured": "未设置",

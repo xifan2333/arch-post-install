@@ -62,7 +62,7 @@
   "livestream_cfg_title": "Live Stream Config",
   "livestream_cfg_server": "Server",
   "livestream_cfg_key": "Key",
-  "livestream_cfg_video_kbps": "Video Bitrate",
+  "livestream_cfg_video_mode": "Video Quality / Bitrate",
   "livestream_cfg_audio_kbps": "Audio Bitrate",
   "state_configured": "configured",
   "state_unconfigured": "unconfigured",
