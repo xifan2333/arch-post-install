@@ -359,8 +359,7 @@ record_run() {
 rtmp_ticker() {
 	local pid="$1" marker="$RUNTIME_DIRECTORY/reconnecting" sockets
 	while kill -0 "$pid" 2>/dev/null; do
-		sockets=$(ss -Htnp state established)
-		if [[ "$sockets" == *"pid=$pid,"* ]]; then
+		if sockets=$(ss -Htnp state established) && [[ "$sockets" == *"pid=$pid,"* ]]; then
 			if [[ -f "$marker" ]]; then rm -f -- "$marker"; fi
 		elif [[ ! -f "$marker" ]]; then
 			touch "$marker"
@@ -397,7 +396,10 @@ rtmp_run() {
 redact_stream_log() {
 	local line
 	while IFS= read -r line; do
-		printf '%s\n' "${line//"$current_key"/***}" >&2
+		# FFmpeg can print the server and partial keys even on failed handshakes.
+		if [[ "$line" =~ ^[Ee]rror:\ [A-Za-z][A-Za-z0-9_]*$ ]]; then
+			printf '%s\n' "$line" >&2
+		fi
 	done
 }
 
