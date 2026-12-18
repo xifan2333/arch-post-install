@@ -1,4 +1,5 @@
 [tools]
+agent-browser = "latest"
 agy = "latest"
 android-sdk = "latest"
 "aqua:ast-grep/ast-grep" = "latest"
