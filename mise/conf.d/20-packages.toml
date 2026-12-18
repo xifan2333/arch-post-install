@@ -15,6 +15,7 @@
 "pacman:hyprlock" = "latest"
 "pacman:swayidle" = "latest"
 "pacman:polkit-gnome" = "latest"
+"pacman:xdg-user-dirs" = "latest"
 "pacman:xdg-desktop-portal" = "latest"
 "pacman:xdg-desktop-portal-gtk" = "latest"
 "pacman:xdg-desktop-portal-wlr" = "latest"
