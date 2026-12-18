@@ -21,7 +21,6 @@
 "pacman:xdg-desktop-portal-wlr" = "latest"
 "pacman:grim" = "latest"
 "pacman:slurp" = "latest"
-"pacman:gpu-screen-recorder" = "latest"
 "aur:wlrec-bin" = "latest"
 "pacman:iproute2" = "latest"
 "pacman:ffmpeg" = "latest"
