@@ -17,73 +17,28 @@ window#waybar {
     border-bottom: 1px solid @bg_dark;
 }
 
-/* River-era Workspace Tags */
-#custom-tag-1,
-#custom-tag-2,
-#custom-tag-3,
-#custom-tag-4,
-#custom-tag-5,
-#custom-tag-6,
-#custom-tag-7,
-#custom-tag-8,
-#custom-tag-9 {
-    padding: 0 8px;
-    background: transparent;
-    color: @muted;
-    border-bottom: 2px solid transparent;
+/* River workspace buttons (ext/workspaces) */
+#workspaces {
+    padding: 0;
 }
 
-#custom-tag-1.occupied,
-#custom-tag-2.occupied,
-#custom-tag-3.occupied,
-#custom-tag-4.occupied,
-#custom-tag-5.occupied,
-#custom-tag-6.occupied,
-#custom-tag-7.occupied,
-#custom-tag-8.occupied,
-#custom-tag-9.occupied {
+#workspaces button {
+    padding: 0 8px;
+    background: transparent;
     color: @fg;
 }
 
-#custom-tag-1.focused,
-#custom-tag-2.focused,
-#custom-tag-3.focused,
-#custom-tag-4.focused,
-#custom-tag-5.focused,
-#custom-tag-6.focused,
-#custom-tag-7.focused,
-#custom-tag-8.focused,
-#custom-tag-9.focused {
-    color: @accent;
-    border-bottom: 2px solid @accent;
-    font-weight: bold;
-}
-
-#custom-tag-1.focused.occupied,
-#custom-tag-2.focused.occupied,
-#custom-tag-3.focused.occupied,
-#custom-tag-4.focused.occupied,
-#custom-tag-5.focused.occupied,
-#custom-tag-6.focused.occupied,
-#custom-tag-7.focused.occupied,
-#custom-tag-8.focused.occupied,
-#custom-tag-9.focused.occupied {
-    color: @accent;
-    border-bottom: 2px solid @accent;
-    font-weight: bold;
-}
-
-#custom-tag-1:hover,
-#custom-tag-2:hover,
-#custom-tag-3:hover,
-#custom-tag-4:hover,
-#custom-tag-5:hover,
-#custom-tag-6:hover,
-#custom-tag-7:hover,
-#custom-tag-8:hover,
-#custom-tag-9:hover {
+#workspaces button:hover {
     background: @selection;
     color: @fg_bright;
+}
+
+#workspaces button.active {
+    color: @accent;
+}
+
+#workspaces button.urgent {
+    color: @red;
 }
 
 /* Collapsed Workspace Floating Windows Indicator */
