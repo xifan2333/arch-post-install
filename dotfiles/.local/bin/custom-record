@@ -602,7 +602,11 @@ status() {
 				state=live
 				if [[ -f "${RUNTIME_DIRECTORY:-/run/user/$UID/custom-record}/reconnecting" ]]; then
 					state=reconnecting
-					tooltip=$(t livestream_reconnecting_status "duration=$duration")
+					if [[ "$record_mode" == both ]]; then
+						tooltip=$(t record_reconnecting_both "duration=$duration")
+					else
+						tooltip=$(t livestream_reconnecting_status "duration=$duration")
+					fi
 				fi
 			fi
 			text="$duration"
@@ -639,8 +643,12 @@ menu() {
 		rows=("* 󰓛  $(t "record_menu_stop_$record_mode")")
 		;;
 	inactive | failed)
-		actions=(record stream config)
-		rows=("  󰑊  $(t record_menu_start_record)" "  󰐻  $(t record_menu_start_stream)")
+		actions=(record stream both config)
+		rows=(
+			"  󰑊  $(t record_menu_start_record)"
+			"  󰐻  $(t record_menu_start_stream)"
+			"  󰻂  $(t record_menu_start_both)"
+		)
 		;;
 	*) die 1 record_busy ;;
 	esac
@@ -649,7 +657,7 @@ menu() {
 	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt" "${#actions[@]}")
 	[[ -n "$choice" ]] || return 0
 	case "${actions[choice]}" in
-	record | stream) main start "${actions[choice]}" ;;
+	record | stream | both) main start "${actions[choice]}" ;;
 	stop) main stop ;;
 	config) config_menu ;;
 	esac
