@@ -44,8 +44,9 @@ neither a dictionary nor jq.
   signals to service main processes. WM colors refresh only when the native paddy
   status query confirms that its IPC endpoint is available. No application is
   restarted for a theme change.
-- `custom-record` controls mutually exclusive recording and streaming modes.
-  `start record` records locally; `start stream` requires a configured target.
+- `custom-record` runs one session at a time. `start record` records locally,
+  `start stream` uses the configured destination and `start both` adds a local
+  recording to an RTMP or RTMPS stream.
   `config` opens the stream editor and `config clear` clears its history.
   Existing `livestream/history.tsv` profiles remain in XDG state, with empty
   fields preserved and writes replaced atomically at mode 0600. Querying or
@@ -240,16 +241,26 @@ validation and a successful new launch precede stopping the previous swaybg.
 
 ## Recording
 
-`custom-record` defaults to read-only `status`. `menu` shows Start Recording,
-Start Streaming, and Stream Configuration while idle; while running it shows
-only the current mode's Stop action and Stream Configuration. Both menus use
+`custom-record` defaults to read-only `status`. The idle menu offers Start
+Recording, Start Streaming, Stream and Record, and Stream Configuration.
+While running it shows the current Stop action and Stream Configuration. Both menus use
 Nerd Font glyphs and selecting a row dispatches its numeric index.
 
 `start [record|stream]` defaults to local recording. `full` aliases `start record`.
 Local recordings use GPU Screen Recorder at 60 fps, full range and QP 10 in MP4.
 Streaming uses GPU H.264 at 30 fps CFR with a two-second keyframe interval.
-Both modes mix default playback and microphone audio into one track. Muting
+All modes mix default playback and microphone audio into one track. Muting
 the default microphone silences its contribution.
+
+`custom-record start both` sends one encode to RTMP(S) and a timestamped
+`livestream-*.mkv` with the same video quality and mixed audio. The local
+file continues through network reconnects. Use `custom-record stop` or
+`custom-record toggle both` to finish both outputs. Start the combined
+session from idle. A running stream cannot gain a file output mid-session.
+
+File-producing commands print the path under `screenrecords` in the XDG
+Videos directory. An explicit `XDG_VIDEOS_DIR` overrides `xdg-user-dir VIDEOS`.
+The fallback is `$HOME/Videos`. A stream-only start creates no file.
 
 - RTMP and RTMPS use `wlrec` on the default output with native reconnection
   and no forced color matrix. Choose a fixed QP in `custom-record config`.
@@ -275,8 +286,8 @@ uses SIGINT for graceful stop. Streaming allows forced termination after
 15 seconds. Local recording disables SIGKILL. The service runtime directory
 holds the reconnect marker and any SRT FIFO until cleanup.
 
-An explicit `toggle record` or `toggle stream` refuses to interrupt the other
-mode. An unqualified `toggle` stops the active mode. Stop before switching
+An explicit `toggle record`, `toggle stream` or `toggle both` refuses to
+interrupt a different mode. An unqualified `toggle` stops the active mode. Stop before switching
 modes. Super+G and Super+Shift+G toggle their respective modes. Super+Ctrl+G
 and Waybar right-click open the shared menu.
 
