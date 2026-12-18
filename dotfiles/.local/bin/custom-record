@@ -2,10 +2,9 @@
 #
 # @name         custom-record
 # @summary      Record the screen, stream live, or do both in one session-owned service
-# @deps         systemctl, uwsm, flock, notify-send, ps, custom-i18n
-#               files: xdg-user-dir; RTMP: wlrec, ss; record/SRT: gpu-screen-recorder; SRT: ffmpeg, mkfifo
-#               menu/config: fuzzel; stream: custom-hardware, custom-danmaku
-# @usage        custom-record [status [text|waybar]|start [record|stream|both]|full|stop|toggle [record|stream|both]|menu|config [clear]]
+# @deps         systemctl, uwsm, flock, notify-send, ps, custom-i18n, wlrec, xdg-user-dir
+#               stream: ss, custom-hardware, custom-danmaku; menu/config: fuzzel
+# @usage        custom-record [status [text|waybar]|start [record|stream|both]|stop|toggle [record|stream|both]|menu|config [clear]]
 # @options      -h, --help  Print localized usage
 # @stdin        Unused; interactive configuration is explicit
 # @stdout       Status, Waybar JSON, or the started recording file path
@@ -57,29 +56,21 @@ pick() (
 )
 
 UNIT=custom-record.service
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/livestream"
-HISTORY_FILE="$STATE_DIR/history.tsv"
-FRAME_RATE=60
-STREAM_FRAME_RATE=30
-STREAM_VIDEO_QP=27
-STREAM_COLOR_RANGE=limited
-STREAM_KEY_INTERVAL=2
-STREAM_INITIAL_DELAY=2
-STREAM_MAX_DELAY=30
-STREAM_MAX_RETRIES=10
-STREAM_STABLE_DURATION=60
-STREAM_RW_TIMEOUT=10000000
-COLOR_RANGE=full
-VIDEO_QP=10
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/custom-record"
+CONFIG_FILE="$CONFIG_DIR/stream.conf"
+RECORD_FPS=60
+RECORD_QP=10
+RECORD_KEYINT=2
+RECORD_AUDIO_KBPS=192
+STREAM_FPS=30
+STREAM_QP=27
+STREAM_KEYINT=2
+STREAM_AUDIO_KBPS=128
 STOP_TIMEOUT=15
 STARTUP_DELAY=0.3
-DEFAULT_SRT_KBPS=3000
-DEFAULT_AUDIO_KBPS=128
 MENU_LINES=8
-declare -ar VIDEO_QPS=(23 25 27 29 30)
-declare -ar SRT_RATES=(2500 3000 3500 4000 4500 6000)
-declare -ar AUDIO_RATES=(128 160 192 256)
-load_state='' active_state='' sub_state='' main_pid='' result='' record_mode=''
+active_state='' sub_state='' main_pid='' result='' record_mode=''
+current_server='' current_key=''
 
 notify() {
 	local title body
@@ -87,55 +78,55 @@ notify() {
 	body=$(t "$@")
 	notify-send -a custom-record -h string:x-canonical-private-synchronous:record "$title" "$body"
 }
-read_records() {
-	records=()
-	if [[ -f "$HISTORY_FILE" ]]; then mapfile -t records <"$HISTORY_FILE"; fi
+valid_server() { [[ "$1" == rtmp://?* || "$1" == rtmps://?* ]]; }
+valid_config_value() { [[ "$1" != *$'\t'* && "$1" != *$'\r'* && "$1" != *$'\n'* ]]; }
+load_stream_config() {
+	local file="${1:-$CONFIG_FILE}" line seen_server=0 seen_key=0
 	current_server=''
 	current_key=''
-	current_video="$STREAM_VIDEO_QP"
-	current_audio="$DEFAULT_AUDIO_KBPS"
-	if ((${#records[@]})); then parse_record "${records[0]}"; fi
-}
-parse_record() {
-	local rest="$1" video qp="$STREAM_VIDEO_QP"
-	[[ "$rest" == *$'\t'*$'\t'*$'\t'* ]] || die 1 cli_unavailable name=history.tsv
-	current_server="${rest%%$'\t'*}"
-	rest="${rest#*$'\t'}"
-	current_key="${rest%%$'\t'*}"
-	rest="${rest#*$'\t'}"
-	video="${rest%%$'\t'*}"
-	rest="${rest#*$'\t'}"
-	current_audio="${rest%%$'\t'*}"
-	[[ "$current_audio" =~ ^[1-9][0-9]*$ ]] || die 1 cli_unavailable name=history.tsv
-	# Older rows stored video kbps and optionally a fifth QP field (0 meant CBR).
-	if [[ "$video" == qp=* ]]; then
-		[[ "$current_server" != srt://* && "$rest" != *$'\t'* ]] || die 1 cli_unavailable name=history.tsv
-		qp="${video#qp=}"
-	else
-		[[ "$video" =~ ^[1-9][0-9]*$ ]] || die 1 cli_unavailable name=history.tsv
-		if [[ "$rest" == *$'\t'* ]]; then
-			qp="${rest#*$'\t'}"
-			if [[ "$qp" == 0 ]]; then qp="$STREAM_VIDEO_QP"; fi
-		fi
+	[[ -e "$file" ]] || return 0
+	[[ -f "$file" && -r "$file" ]] || die 1 cli_unavailable name=stream.conf
+	while IFS= read -r line || [[ -n "$line" ]]; do
+		case "$line" in
+		server=*)
+			((seen_server == 0)) || die 1 cli_unavailable name=stream.conf
+			current_server="${line#server=}"
+			seen_server=1
+			;;
+		key=*)
+			((seen_key == 0)) || die 1 cli_unavailable name=stream.conf
+			current_key="${line#key=}"
+			seen_key=1
+			;;
+		*) die 1 cli_unavailable name=stream.conf ;;
+		esac
+	done <"$file"
+	((seen_server == 1 && seen_key == 1)) || die 1 cli_unavailable name=stream.conf
+	if ! valid_config_value "$current_server" || ! valid_config_value "$current_key"; then
+		die 1 cli_unavailable name=stream.conf
 	fi
-	[[ "$qp" =~ ^([1-9]|[1-4][0-9]|5[01])$ ]] || die 1 cli_unavailable name=history.tsv
-	if [[ "$current_server" == srt://* ]]; then current_video="$video"; else current_video="$qp"; fi
+	if [[ -n "$current_server" ]] && ! valid_server "$current_server"; then
+		die 1 livestream_invalid_server
+	fi
 }
-write_records() (
-	local tmp
-	mkdir -p -- "$STATE_DIR"
-	tmp=$(mktemp "$STATE_DIR/.custom-record.XXXXXX")
+write_stream_config() (
+	umask 077
+	mkdir -p -- "$CONFIG_DIR"
+	chmod 700 -- "$CONFIG_DIR"
+	tmp=$(mktemp "$CONFIG_DIR/.stream.conf.XXXXXX")
 	trap 'rm -f -- "$tmp"' EXIT
-	if ((${#records[@]})); then printf '%s\n' "${records[@]}" >"$tmp"; fi
-	chmod 600 "$tmp"
-	mv -Tf -- "$tmp" "$HISTORY_FILE"
+	printf 'server=%s\nkey=%s\n' "$current_server" "$current_key" >"$tmp"
+	chmod 600 -- "$tmp"
+	mv -Tf -- "$tmp" "$CONFIG_FILE"
 )
-save_current() {
-	local video="qp=$current_video"
-	if [[ "$current_server" == srt://* ]]; then video="$current_video"; fi
-	[[ "$current_server$current_key" != *$'\t'* && "$current_server$current_key" != *$'\n'* ]] || usage_error
-	records[0]="$current_server"$'\t'"$current_key"$'\t'"$video"$'\t'"$current_audio"
-	write_records
+save_stream_config() {
+	if ! valid_config_value "$current_server" || ! valid_config_value "$current_key"; then
+		die 1 cli_unavailable name=stream.conf
+	fi
+	if [[ -n "$current_server" ]] && ! valid_server "$current_server"; then
+		die 1 livestream_invalid_server
+	fi
+	write_stream_config
 }
 choose_index() {
 	local prompt="$1" count="$2" choice
@@ -146,89 +137,25 @@ choose_index() {
 	printf '%s' "$choice"
 }
 edit_server() {
-	local prompt choice row
-	local -a servers=()
+	local prompt choice
 	prompt=$(t livestream_cfg_server)
-	for row in "${records[@]}"; do servers+=("${row%%$'\t'*}"); done
-	choice=$(printf '%s\n' "${servers[@]}" | pick --prompt "$prompt: " --lines "$MENU_LINES")
+	choice=$(pick --prompt "$prompt: " --lines 0 </dev/null)
 	[[ -n "$choice" ]] || return 0
-	if [[ "$choice" == srt://* && "$current_server" != srt://* ]]; then
-		current_video="$DEFAULT_SRT_KBPS"
-	elif [[ "$choice" != srt://* && "$current_server" == srt://* ]]; then
-		current_video="$STREAM_VIDEO_QP"
+	if ! valid_server "$choice" || ! valid_config_value "$choice"; then
+		die 1 livestream_invalid_server
 	fi
 	current_server="$choice"
-	save_current
+	save_stream_config
 }
 edit_key() {
 	local prompt choice
 	prompt=$(t livestream_cfg_key)
 	choice=$(pick --password --prompt "$prompt: " --lines 0 </dev/null)
 	[[ -n "$choice" ]] || return 0
+	valid_config_value "$choice" || die 1 cli_unavailable name=key
 	current_key="$choice"
-	save_current
+	save_stream_config
 	notify livestream_key_updated
-}
-video_title() {
-	if [[ "$current_server" == srt://* ]]; then t livestream_cfg_video_kbps; else t livestream_cfg_video_quality; fi
-}
-video_label() {
-	if [[ "$current_server" == srt://* ]]; then printf 'CBR %s kbps' "$1"; else printf 'QP %s' "$1"; fi
-}
-edit_video() {
-	local choice rate marker
-	local -a rows=() values=("${VIDEO_QPS[@]}")
-	if [[ "$current_server" == srt://* ]]; then values=("${SRT_RATES[@]}"); fi
-	for rate in "${values[@]}"; do
-		marker='  '
-		if [[ "$rate" == "$current_video" ]]; then marker='* '; fi
-		rows+=("${marker}󰕧  $(video_label "$rate")")
-	done
-	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$(video_title): " "${#rows[@]}")
-	[[ -n "$choice" ]] || return 0
-	current_video="${values[choice]}"
-	save_current
-}
-edit_audio() {
-	local choice rate marker
-	local -a rows=()
-	for rate in "${AUDIO_RATES[@]}"; do
-		marker='  '
-		if [[ "$rate" == "$current_audio" ]]; then marker='* '; fi
-		rows+=("${marker}󰓃  $rate kbps")
-	done
-	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$(t livestream_cfg_audio_kbps): " "${#rows[@]}")
-	[[ -n "$choice" ]] || return 0
-	current_audio="${AUDIO_RATES[choice]}"
-	save_current
-}
-history_menu() {
-	local row host prompt choice selected i
-	local -a rows=()
-	((${#records[@]} > 1)) || return 0
-	for row in "${records[@]:1}"; do
-		parse_record "$row"
-		host="${current_server#*://}"
-		host="${host%%/*}"
-		host="${host%%\?*}"
-		rows+=("  󰒓  ${host} ($(video_label "$current_video")/${current_audio}k)")
-	done
-	rows+=("  󰆴  $(t livestream_action_clear_history)")
-	prompt=$(t livestream_history_title)
-	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt: " "${#rows[@]}")
-	[[ -n "$choice" ]] || return 0
-	if ((choice == ${#rows[@]} - 1)); then
-		records=("${records[0]}")
-		write_records
-		notify livestream_history_cleared
-	else
-		i=$((choice + 1))
-		selected="${records[$i]}"
-		unset 'records[i]'
-		records=("$selected" "${records[@]}")
-		write_records
-		notify livestream_switched "target=${rows[$choice]}"
-	fi
 }
 config_menu() {
 	local prompt choice server_display key_display
@@ -236,7 +163,7 @@ config_menu() {
 	[[ -n "${WAYLAND_DISPLAY:-}" ]] || die 1 cli_unavailable name=WAYLAND_DISPLAY
 	require fuzzel notify-send
 	while :; do
-		read_records
+		load_stream_config
 		server_display=$(t state_unconfigured)
 		key_display="$server_display"
 		if [[ -n "$current_server" ]]; then
@@ -248,19 +175,16 @@ config_menu() {
 		rows=(
 			"  󰒓  $(t livestream_cfg_server): $server_display"
 			"  󰌆  $(t livestream_cfg_key): $key_display"
-			"  󰕧  $(video_title): $(video_label "$current_video")"
-			"  󰓃  $(t livestream_cfg_audio_kbps): $current_audio kbps"
 		)
-		if ((${#records[@]} > 1)); then rows+=("  󰋚  $(t livestream_history_title)"); fi
 		prompt=$(t livestream_prompt)
 		choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt" "${#rows[@]}")
 		[[ -n "$choice" ]] || return 0
-		case "$choice" in 0) edit_server ;; 1) edit_key ;; 2) edit_video ;; 3) edit_audio ;; 4) history_menu ;; esac
+		case "$choice" in 0) edit_server ;; 1) edit_key ;; esac
 	done
 }
 
 read_state() {
-	local properties key value environment=''
+	local properties key value environment='' load_state
 	local -a environment_entries
 	require systemctl
 	properties=$(systemctl --user show "$UNIT" --property=LoadState,ActiveState,SubState,MainPID,Result,Environment)
@@ -296,10 +220,10 @@ is_stream() {
 	[[ "$1" == stream || "$1" == both ]]
 }
 
-# Stream workers and native service hooks share the supervisor's cgroup.
+# Internal workers and native service hooks share the owning service's cgroup.
 require_service_owner() {
 	local group hierarchy controllers path
-	is_stream "${CUSTOM_RECORD_MODE:-}" || die 1 cli_unavailable "name=$UNIT:owner"
+	case "${CUSTOM_RECORD_MODE:-}" in record | stream | both) ;; *) die 1 cli_unavailable "name=$UNIT:owner" ;; esac
 	group=$(systemctl --user show --property=ControlGroup --value "$UNIT")
 	[[ -n "$group" ]] || die 1 cli_unavailable "name=$UNIT:owner"
 	while IFS=: read -r hierarchy controllers path; do
@@ -339,66 +263,21 @@ service_cleanup() {
 	fi
 	return "$rc"
 }
-stream_cleanup() {
-	service_cleanup "$@"
-}
 
-record_run() {
-	local encoder ticker rc=0
-	require gpu-screen-recorder
-	gpu-screen-recorder "$@" &
-	encoder=$!
-	(
-		trap 'exit 0' INT TERM
-		while kill -0 "$encoder" 2>/dev/null; do
-			sleep 1
-			signal_waybar
-		done
-	) &
-	ticker=$!
-	trap 'kill "$ticker" 2>/dev/null || :; wait "$encoder" 2>/dev/null || :; exit 0' INT TERM
-	trap 'kill "$ticker" 2>/dev/null || :' EXIT
-	if wait "$encoder"; then rc=0; else rc=$?; fi
-	kill "$ticker" 2>/dev/null || :
-	return "$rc"
-}
-
-# wlrec owns reconnects. The service PID becomes wlrec after exec.
-rtmp_ticker() {
-	local pid="$1" marker="$RUNTIME_DIRECTORY/reconnecting" sockets
+# wlrec owns encoding and RTMP reconnects. The service PID becomes wlrec after exec.
+waybar_ticker() {
+	local pid="$1" watch="$2" marker="${RUNTIME_DIRECTORY:-}/reconnecting" sockets
 	while kill -0 "$pid" 2>/dev/null; do
-		if sockets=$(ss -Htnp state established) && [[ "$sockets" == *"pid=$pid,"* ]]; then
-			if [[ -f "$marker" ]]; then rm -f -- "$marker"; fi
-		elif [[ ! -f "$marker" ]]; then
-			touch "$marker"
+		if [[ "$watch" == stream ]]; then
+			if sockets=$(ss -Htnp state established 2>/dev/null) && [[ "$sockets" == *"pid=$pid,"* ]]; then
+				if [[ -f "$marker" ]]; then rm -f -- "$marker"; fi
+			elif [[ ! -f "$marker" ]]; then
+				touch -- "$marker"
+			fi
 		fi
 		signal_waybar
 		sleep 1
 	done
-}
-
-rtmp_run() {
-	local output
-	local -a archive=()
-	require_service_owner
-	require wlrec ss
-	[[ -n "${RUNTIME_DIRECTORY:-}" && -d "$RUNTIME_DIRECTORY" ]] || die 1 cli_unavailable name=RUNTIME_DIRECTORY
-	# Keep the key out of the unit definition and the recorder banner out of the journal.
-	HISTORY_FILE="$1"
-	read_records
-	[[ -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
-	case "$current_server" in rtmp://* | rtmps://*) ;; *) die 1 cli_unavailable name=server ;; esac
-	output=$(stream_target)
-	if [[ "$CUSTOM_RECORD_MODE" == both ]]; then
-		[[ ${2:-} == /*.mkv ]] || usage_error
-		umask 077
-		archive=(-o "$2")
-	fi
-	touch "$RUNTIME_DIRECTORY/reconnecting"
-	rtmp_ticker "$$" &
-	exec wlrec record -f "$STREAM_FRAME_RATE" --cfr --keyint "$STREAM_KEY_INTERVAL" \
-		-q "$current_video" --audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
-		--audio-bitrate "$((current_audio * 1000))" -o "$output" "${archive[@]}" >/dev/null 2> >(redact_stream_log)
 }
 
 redact_stream_log() {
@@ -419,69 +298,6 @@ stream_target() {
 	fi
 }
 
-stream_run() {
-	local video="$1" audio="$2" output="$3" fifo encoder mux ticker
-	local retries=0 session_start=0 session_duration=0 delay="$STREAM_INITIAL_DELAY"
-	local finished='' rc=0 worker stopping=0 wake_fd
-	require_service_owner
-	require gpu-screen-recorder ffmpeg mkfifo
-	[[ -n "${RUNTIME_DIRECTORY:-}" && -d "$RUNTIME_DIRECTORY" ]] || die 1 cli_unavailable name=RUNTIME_DIRECTORY
-	fifo="$RUNTIME_DIRECTORY/stream.mkv"
-	exec {wake_fd}<> <(:)
-	# Exiting MainPID lets systemd stop both workers with a bounded timeout.
-	# RuntimeDirectory also removes the FIFO if this process is killed.
-	trap 'stopping=1; kill -INT "$ticker" "$encoder" "$mux" 2>/dev/null || :; exit 0' INT TERM
-	trap 'kill -INT "$ticker" "$encoder" "$mux" 2>/dev/null || :; exec {wake_fd}>&- 2>/dev/null || :; rm -f -- "$fifo" "$RUNTIME_DIRECTORY/reconnecting"' EXIT
-	while ((stopping == 0)); do
-		rm -f -- "$fifo" "$RUNTIME_DIRECTORY/reconnecting"
-		signal_waybar
-		mkfifo -m 600 -- "$fifo"
-		ffmpeg -nostdin -hide_banner -loglevel warning -i "$fifo" -map 0 -c copy \
-			-flush_packets 1 -flvflags no_duration_filesize -rw_timeout "$STREAM_RW_TIMEOUT" \
-			-f flv "$output" &
-		mux=$!
-		gpu-screen-recorder -w screen -f "$STREAM_FRAME_RATE" -fm cfr -c mkv -k h264 \
-			-encoder gpu -fallback-cpu-encoding no -cr "$STREAM_COLOR_RANGE" -keyint "$STREAM_KEY_INTERVAL" \
-			-bm cbr -q "$video" -ac aac -ab "$audio" -a 'default_output|default_input' -o "$fifo" &
-		encoder=$!
-		session_start=$SECONDS
-		(
-			trap 'exit 0' INT TERM
-			while kill -0 "$encoder" 2>/dev/null && kill -0 "$mux" 2>/dev/null; do
-				sleep 1
-				signal_waybar
-			done
-		) &
-		ticker=$!
-		if wait -n -p finished "$encoder" "$mux"; then rc=0; else rc=$?; fi
-		kill "$ticker" 2>/dev/null || :
-		((stopping == 0)) || break
-		kill -INT "$encoder" "$mux" 2>/dev/null || :
-		wait "$encoder" "$mux" 2>/dev/null || :
-		session_duration=$((SECONDS - session_start))
-		if ((session_duration >= STREAM_STABLE_DURATION)); then
-			retries=0
-			delay="$STREAM_INITIAL_DELAY"
-		fi
-		((retries++))
-		if ((retries > STREAM_MAX_RETRIES)); then
-			if [[ "$finished" == "$encoder" ]]; then
-				worker=gpu-screen-recorder
-			else
-				worker=ffmpeg
-			fi
-			# A live stream cannot finish successfully on its own; even EOF is a failure.
-			die 1 record_failed "result=$worker:$rc"
-		fi
-		((delay <= STREAM_MAX_DELAY)) || delay="$STREAM_MAX_DELAY"
-		touch "$RUNTIME_DIRECTORY/reconnecting"
-		signal_waybar
-		notify livestream_reconnecting "attempt=$retries" "max=$STREAM_MAX_RETRIES" "wait=$delay"
-		read -r -t "$delay" -u "$wake_fd" || true
-		delay=$((delay * 2))
-	done
-}
-
 recording_path() {
 	local videos="${XDG_VIDEOS_DIR:-}" dir
 	if [[ -z "$videos" ]] && command -v xdg-user-dir >/dev/null; then
@@ -494,49 +310,77 @@ recording_path() {
 	printf '%s/%s-%s.%s' "$dir" "$1" "$(date +%Y%m%d_%H%M%S_%N)" "$2"
 }
 
+capture_run() {
+	local mode="${1:-}" output target
+	local -a archive=()
+	(($# >= 1)) || usage_error
+	shift
+	require_service_owner
+	require wlrec
+	case "$mode" in
+	record)
+		(($# == 1)) || usage_error
+		output="$1"
+		waybar_ticker "$$" record &
+		exec wlrec record -f "$RECORD_FPS" --keyint "$RECORD_KEYINT" -q "$RECORD_QP" \
+			--audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
+			--audio-bitrate "$((RECORD_AUDIO_KBPS * 1000))" -o "$output"
+		;;
+	stream)
+		(($# == 1 || $# == 2)) || usage_error
+		require ss
+		[[ -n "${RUNTIME_DIRECTORY:-}" && -d "$RUNTIME_DIRECTORY" ]] || die 1 cli_unavailable name=RUNTIME_DIRECTORY
+		load_stream_config "$1"
+		[[ -n "$current_server" && -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
+		valid_server "$current_server" || die 1 livestream_invalid_server
+		target=$(stream_target)
+		if [[ "${CUSTOM_RECORD_MODE:-}" == both ]]; then
+			(($# == 2)) || usage_error
+			[[ "$2" == /*.mkv ]] || usage_error
+			umask 077
+			archive=(-o "$2")
+		elif (($# == 2)); then usage_error; fi
+		touch -- "$RUNTIME_DIRECTORY/reconnecting"
+		waybar_ticker "$$" stream &
+		exec wlrec record -f "$STREAM_FPS" --cfr --keyint "$STREAM_KEYINT" -q "$STREAM_QP" \
+			--audio '@DEFAULT_MONITOR@' --audio '@DEFAULT_SOURCE@' \
+			--audio-bitrate "$((STREAM_AUDIO_KBPS * 1000))" -o "$target" "${archive[@]}" \
+			>/dev/null 2> >(redact_stream_log)
+		;;
+	*) usage_error ;;
+	esac
+}
+
 start_recording() {
 	local requested="$1" output='' recorder self i send_sigkill=no
 	local -a capture hooks=()
 	read_state
 	case "$active_state" in active | activating | deactivating) die 1 record_busy ;; esac
-	require uwsm notify-send readlink
+	require uwsm notify-send readlink wlrec
 	self=$(readlink -f -- "${BASH_SOURCE[0]}")
 	self="${self//\\/\\\\}"
 	self="${self//\"/\\\"}"
 	recorder="$self"
 	if is_stream "$requested"; then
-		require custom-hardware custom-danmaku
-		read_records
+		require custom-hardware custom-danmaku ss
+		load_stream_config
 		[[ -n "$current_server" && -n "$current_key" ]] || die 1 livestream_notify_missing_rtmp
-		case "$current_server" in
-		rtmp://* | rtmps://*)
-			require wlrec ss
-			capture=(rtmp-run "$HISTORY_FILE")
-			if [[ "$requested" == both ]]; then
-				output=$(recording_path livestream mkv)
-				capture+=("$output")
-			fi
-			;;
-		srt://*)
-			[[ "$requested" != both ]] || die 1 record_both_requires_rtmp
-			require gpu-screen-recorder ffmpeg mkfifo
-			capture=(stream-run "$current_video" "$current_audio" "$(stream_target)")
-			;;
-		*) die 1 cli_unavailable name=server ;;
-		esac
+		valid_server "$current_server" || die 1 livestream_invalid_server
+		capture=(capture-run stream "$CONFIG_FILE")
+		if [[ "$requested" == both ]]; then
+			output=$(recording_path livestream mkv)
+			capture+=("$output")
+		fi
 		send_sigkill=yes
 		# ':' suppresses variable expansion in the hooks; quote the executable.
-		# Override UWSM's ExitType=cgroup so supervisor exit also stops its peers.
 		hooks=(-p ExitType=main -p RuntimeDirectory=custom-record -p RuntimeDirectoryMode=0700
 			-p KillMode=control-group
 			-p "ExecStartPre=:\"$self\" stream-prepare"
 			-p "ExecStartPost=:\"$self\" stream-ready"
 			-p "ExecStopPost=:\"$self\" service-cleanup")
 	else
-		require gpu-screen-recorder
-		output=$(recording_path screenrecord mp4)
-		capture=(record-run -w screen -f "$FRAME_RATE" -cr "$COLOR_RANGE" -ffmpeg-video-opts "qp=$VIDEO_QP" -c mp4
-			-a 'default_output|default_input' -o "$output")
+		output=$(recording_path screenrecord mkv)
+		capture=(capture-run record "$output")
 		hooks=(-p ExitType=main -p KillMode=control-group -p "ExecStopPost=:\"$self\" service-cleanup")
 	fi
 	if [[ "$active_state" == failed ]]; then
@@ -567,7 +411,7 @@ stop_recording() {
 	[[ "$active_state" != inactive ]] || return 0
 	require notify-send
 	stopped_mode="$record_mode"
-	# Wait for SIGINT finalization and any stream cleanup before returning.
+	# Wait for SIGINT finalization before returning.
 	systemctl --user stop "$UNIT"
 	read_state
 	check_failure
@@ -579,7 +423,7 @@ status() {
 	local format="$1" state text='' tooltip elapsed=0 duration
 	read_state
 	if [[ "$active_state" == failed || "$result" != success ]]; then
-		if [[ "$format" == waybar || "$format" == --waybar ]]; then
+		if [[ "$format" == waybar ]]; then
 			state=idle
 			tooltip=$(t record_idle)
 		else
@@ -621,7 +465,7 @@ status() {
 			;;
 		esac
 	fi
-	if [[ "$format" == waybar || "$format" == --waybar ]]; then
+	if [[ "$format" == waybar ]]; then
 		require jq
 		jq -cn --arg text "$text" --arg state "$state" --arg tooltip "$tooltip" --argjson elapsed "$elapsed" \
 			'{text:$text,alt:$state,class:$state,tooltip:$tooltip,elapsed:$elapsed}'
@@ -645,14 +489,14 @@ menu() {
 	inactive | failed)
 		actions=(record stream both config)
 		rows=(
-			"  󰑊  $(t record_menu_start_record)"
-			"  󰐻  $(t record_menu_start_stream)"
-			"  󰻂  $(t record_menu_start_both)"
+			" 󰑊  $(t record_menu_start_record)"
+			" 󰐻  $(t record_menu_start_stream)"
+			" 󰻂  $(t record_menu_start_both)"
 		)
 		;;
 	*) die 1 record_busy ;;
 	esac
-	rows+=("  󰒓  $(t record_menu_config)")
+	rows+=(" 󰒓  $(t record_menu_config)")
 	prompt=$(t rec_menu_prompt)
 	choice=$(printf '%s\n' "${rows[@]}" | choose_index "$prompt" "${#actions[@]}")
 	[[ -n "$choice" ]] || return 0
@@ -663,13 +507,12 @@ menu() {
 	esac
 }
 main() {
-	local action="${1:-status}" requested lock self current_server current_key current_video current_audio
-	local -a records=()
+	local action="${1:-status}" requested lock
 	if (($#)); then shift; fi
 	case "$action" in
 	status)
 		(($# <= 1)) || usage_error
-		case "${1:-text}" in text | waybar | --waybar) ;; *) usage_error ;; esac
+		case "${1:-text}" in text | waybar) ;; *) usage_error ;; esac
 		;;
 	start | toggle)
 		(($# <= 1)) || usage_error
@@ -679,13 +522,8 @@ main() {
 		(($# <= 1)) || usage_error
 		if (($#)); then [[ "$1" == clear ]] || usage_error; fi
 		;;
-	record-run) (($# >= 1)) || usage_error ;;
-	rtmp-run) (($# == 1 || $# == 2)) || usage_error ;;
-	stream-run)
-		(($# == 3)) || usage_error
-		[[ "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[1-9][0-9]*$ && -n "$3" ]] || usage_error
-		;;
-	-h | --help | full | stop | menu | stream-prepare | stream-ready | stream-cleanup | service-cleanup) (($# == 0)) || usage_error ;;
+	capture-run) (($# >= 2 && $# <= 3)) || usage_error ;;
+	-h | --help | stop | menu | stream-prepare | stream-ready | service-cleanup) (($# == 0)) || usage_error ;;
 	*) usage_error ;;
 	esac
 	case "$action" in
@@ -704,8 +542,8 @@ main() {
 	config)
 		if (($#)); then
 			require notify-send
-			rm -f -- "$HISTORY_FILE"
-			notify livestream_history_cleared
+			rm -f -- "$CONFIG_FILE"
+			notify livestream_config_cleared
 		else config_menu; fi
 		return
 		;;
@@ -717,27 +555,18 @@ main() {
 		stream_ready
 		return
 		;;
-	stream-cleanup | service-cleanup)
+	service-cleanup)
 		service_cleanup
 		return
 		;;
-	record-run)
-		record_run "$@"
-		return
-		;;
-	rtmp-run)
-		rtmp_run "$@"
-		return
-		;;
-	stream-run)
-		stream_run "$@"
+	capture-run)
+		capture_run "$@"
 		;;
 	esac
 	require flock
 	exec {lock}>"${XDG_RUNTIME_DIR:-/run/user/$UID}/custom-record.lock"
 	flock "$lock"
 	case "$action" in
-	full) start_recording record ;;
 	start) start_recording "${1:-record}" ;;
 	stop) stop_recording ;;
 	toggle)

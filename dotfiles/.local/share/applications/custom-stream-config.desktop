@@ -2,8 +2,8 @@
 Type=Application
 Name=Livestream Configuration
 Name[zh_CN]=直播推流配置
-Comment=Configure the stream destination, key, video quality and bitrates
-Comment[zh_CN]=配置直播推流目标、推流码、视频画质与码率
+Comment=Configure the stream server and key
+Comment[zh_CN]=配置直播推流服务器与密钥
 Exec=custom-record config
 Icon=camera-video
 Terminal=false

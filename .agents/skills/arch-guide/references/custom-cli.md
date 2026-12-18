@@ -47,10 +47,9 @@ neither a dictionary nor jq.
 - `custom-record` runs one session at a time. `start record` records locally,
   `start stream` uses the configured destination and `start both` adds a local
   recording to an RTMP or RTMPS stream.
-  `config` opens the stream editor and `config clear` clears its history.
-  Existing `livestream/history.tsv` profiles remain in XDG state, with empty
-  fields preserved and writes replaced atomically at mode 0600. Querying or
-  cancelling an empty editor does not create this state.
+  `config` opens the stream server/key editor and `config clear` removes the
+  configuration. `stream.conf` lives under XDG config with mode 0600; querying
+  or cancelling an empty editor does not create it.
 - `custom-danmaku` defaults to `status`. `start` reuses the labelled Herdr workspace
   or creates its two panes. It checks the native Herdr API first, reusing an
   existing instance even when it was opened outside `custom-danmaku.service`.
@@ -243,14 +242,16 @@ validation and a successful new launch precede stopping the previous swaybg.
 
 `custom-record` defaults to read-only `status`. The idle menu offers Start
 Recording, Start Streaming, Stream and Record, and Stream Configuration.
-While running it shows the current Stop action and Stream Configuration. Both menus use
-Nerd Font glyphs and selecting a row dispatches its numeric index.
+While running it shows the current Stop action and Stream Configuration.
+Menus use Nerd Font glyphs and dispatch the selected numeric index.
 
-`start [record|stream]` defaults to local recording. `full` aliases `start record`.
-Local recordings use GPU Screen Recorder at 60 fps, full range and QP 10 in MP4.
-Streaming uses GPU H.264 at 30 fps CFR with a two-second keyframe interval.
-All modes mix default playback and microphone audio into one track. Muting
-the default microphone silences its contribution.
+All three modes use `wlrec` on the default output with GPU H.264 and AAC
+encoded once. Default playback and microphone audio are included. Local
+recording is fixed at QP 10, up to 60 fps VFR, with a two-second keyframe
+interval. Independent MKV recordings contain separate voice and desktop audio
+tracks. Streaming uses QP 27 at 30 fps CFR with a two-second keyframe interval,
+with mixed audio at 128 kbps. Streaming supports RTMP and RTMPS with native
+reconnection; SRT is not supported.
 
 `custom-record start both` sends one encode to RTMP(S) and a timestamped
 `livestream-*.mkv` with the same video quality and mixed audio. The local
@@ -260,36 +261,31 @@ session from idle. A running stream cannot gain a file output mid-session.
 
 File-producing commands print the path under `screenrecords` in the XDG
 Videos directory. An explicit `XDG_VIDEOS_DIR` overrides `xdg-user-dir VIDEOS`.
-The fallback is `$HOME/Videos`. A stream-only start creates no file.
+The fallback is `$HOME/Videos`. Local recordings use `screenrecord-*.mkv`;
+combined sessions add `livestream-*.mkv`. A stream-only start creates no file.
 
-- RTMP and RTMPS use `wlrec` on the default output with native reconnection
-  and no forced color matrix. Choose a fixed QP in `custom-record config`.
-  The default is QP 27. Motion can raise bitrate substantially.
-  Audio defaults to AAC at 128 kbps.
-- SRT retains GPU Screen Recorder in CBR mode and FFmpeg remuxing via a
-  private MKV FIFO. Only CBR choices appear for SRT.
-- Each saved profile stores the server, key, video setting and audio kbps.
-  The video field holds `qp=27` (or another selected QP) for RTMP(S) and
-  numeric kbps for SRT. Older numeric RTMP(S) profiles use their fifth-field
-  QP when positive and default to QP 27 when absent or zero. Editing saves
-  the current row in the new format and preserves other history entries.
-  Starting a stream leaves the profile unchanged.
+Stream parameters live in `${XDG_CONFIG_HOME:-$HOME/.config}/custom-record/stream.conf`.
+The file is private and stores only `server=` and `key=` lines; it is never
+sourced as a shell script. `custom-record config` edits the server and key;
+`custom-record config clear` removes the file. Current RTMP rows migrated from
+the retired `livestream/history.tsv`; older history and bitrate rows are not read.
 
-One transient `custom-record.service` owns the active mode. For RTMP, the
-service reads the profile and runs `wlrec` as its main process. Its ticker
-uses `ss` to report `live` while the recorder has an established TCP connection
-and `reconnecting` otherwise. Verify stream acceptance on the platform itself.
-Treat recorder arguments as sensitive because they include the destination.
+One transient `custom-record.service` owns the active mode and runs `wlrec`
+as its main process. For streaming, a service-bound ticker uses `ss` to report
+`live` while an established TCP connection exists and `reconnecting` otherwise.
+Verify stream acceptance on the platform itself. Treat recorder arguments as
+sensitive because they include the destination; service log output redacts
+endpoint diagnostics.
 
 Starts and stops share a runtime lock. Duplicate starts fail. The service
 uses SIGINT for graceful stop. Streaming allows forced termination after
-15 seconds. Local recording disables SIGKILL. The service runtime directory
-holds the reconnect marker and any SRT FIFO until cleanup.
+15 seconds; local recording disables SIGKILL. The service runtime directory
+holds the reconnect marker for streaming sessions.
 
 An explicit `toggle record`, `toggle stream` or `toggle both` refuses to
-interrupt a different mode. An unqualified `toggle` stops the active mode. Stop before switching
-modes. Super+G and Super+Shift+G toggle their respective modes. Super+Ctrl+G
-and Waybar right-click open the shared menu.
+interrupt a different mode. An unqualified `toggle` stops the active mode.
+Stop before switching modes. Super+G and Super+Shift+G toggle their respective
+modes. Super+Ctrl+G and Waybar right-click open the shared menu.
 
 Status and duration use the unit's state, `CUSTOM_RECORD_MODE` environment entry,
 and the service MainPID. Waybar's `custom/screenrecord` module executes
@@ -305,14 +301,13 @@ hardware, start danmaku, and restore/close them after stop or failure. These
 internal hooks reject execution outside the owning service's cgroup.
 
 Failed units trigger an explicit desktop notification via `notify-send`. Text
-status exits 1 for a failed unit; Waybar status (`waybar` or `--waybar`)
-returns clean `class=idle` JSON when stopped or failed so the module remains an
-interactive launcher without displaying stuck error states. Status-query or
-JSON-generation errors still fail. Inspect
-`journalctl --user -u custom-record.service`. Any `start`, `full`, or `toggle`
-invocation automatically self-heals by resetting a previous failure before
-launching the new session. Cancelling the menu preserves the service and
-configuration state.
+status exits 1 for a failed unit; `status waybar` returns clean `class=idle`
+JSON when stopped or failed so the module remains an interactive launcher
+without displaying stuck error states. Status-query or JSON-generation errors
+still fail. Inspect `journalctl --user -u custom-record.service`. Any `start`
+or `toggle` invocation automatically self-heals by resetting a previous
+failure before launching the new session. Cancelling the menu preserves the
+service and configuration state.
 
 ## Verification
 
