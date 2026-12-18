@@ -41,19 +41,21 @@ mapfile -t ids < <(printf '%s' "$windows_json" | jq -r '.[] | (.identifier // (.
 selection="$(
 	printf '%s' "$windows_json" | jq -r --arg dir "$thumb_dir" '
 		.[] |
+		(.tags // 0) as $tags |
 		(
-			if .tags == 4294967295 then "pin"
-			elif ((.tags / 2147483648 | floor) % 2) == 1 then "S"
+			if $tags == 4294967295 then "pin"
+			elif (($tags / 2147483648 | floor) % 2) == 1 then "S"
 			else
-				([range(0; 9) | select(((.tags // 0) / pow(2; .) | floor) % 2 == 1) | (. + 1 | tostring)] | join(","))
+				([range(0; 9) | select((($tags / pow(2; .)) | floor) % 2 == 1) | (. + 1 | tostring)] | join(","))
 			end
 		) as $tag |
-		(.app_id // "window") as $app |
-		(.title // $app) as $title |
+		(.output // "?") as $out |
+		((.app_id // "window") | gsub("[\r\n]+"; " ")) as $app |
+		((.title // $app) | gsub("[\r\n]+"; " ")) as $title |
 		(.identifier // "") as $ident |
 		(if $ident != "" then ($dir + "/" + $ident + ".png," + $app) else $app end) as $icon |
-		"[\($tag)] \($app) — \($title)\u0000icon\u001f\($icon)"
-	' | fuzzel --dmenu --index --prompt="Window > " --line-height=64px --width=55
+		"[\($out):\($tag)] \($app) — \($title)\u0000icon\u001f\($icon)"
+	' | fuzzel --dmenu --index --prompt="Window > " --lines=8 --minimal-lines --line-height=52px --width=55
 )" || exit 0
 
 if [[ -n "$selection" && "$selection" =~ ^[0-9]+$ && "$selection" -lt "${#ids[@]}" ]]; then
