@@ -94,7 +94,7 @@ list_cameras() {
 			'{device: $device, name: $name, external: $external, width: $width, height: $height, fps: $fps, format: $format}'
 	done < <(
 		udevadm info --json=short "${nodes[@]}" 2>/dev/null | jq -r '
-			select(.ID_V4L_CAPABILITIES == ":capture:") |
+			select(((.ID_V4L_CAPABILITIES // "") | split(":")) | index("capture")) |
 			[
 				.DEVNAME,
 				((.ID_V4L_PRODUCT // .ID_MODEL_ENC // .DEVNAME) | gsub("^\\s+|\\s+$"; "")),
