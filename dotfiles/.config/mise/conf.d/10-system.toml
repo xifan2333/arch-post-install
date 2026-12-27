@@ -42,6 +42,38 @@ enabled = true
 state = "running"
 enabled = true
 
+# Automatically prune old pacman package caches weekly (keeps recent versions)
+[bootstrap.services."paccache.timer"]
+state = "running"
+enabled = true
+
+# Prevent unreachable WKD keyserver sync from hanging boot for 5 minutes
+[bootstrap.services."archlinux-keyring-wkd-sync.timer"]
+state = "stopped"
+enabled = false
+masked = true
+
+# Tune zram capacity to match 16 GiB RAM (zstd compresses cold pages ~2.6:1)
+[bootstrap.files."/etc/systemd/zram-generator.conf"]
+source = "../../../../mise/systemd/zram-generator.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Tune zram swap aggressiveness and SATA SSD dirty writeback thresholds
+[bootstrap.files."/etc/sysctl.d/99-zram-tuning.conf"]
+source = "../../../../mise/sysctl.d/99-zram-tuning.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Protect the Wayland desktop session and sshd from earlyoom
+[bootstrap.files."/etc/default/earlyoom"]
+source = "../../../../mise/default/earlyoom"
+owner = "root"
+group = "root"
+mode = "0644"
+
 # Pure suckless network stack: systemd-networkd for wired, iwd for Wi-Fi
 [bootstrap.services.systemd-networkd]
 state = "running"

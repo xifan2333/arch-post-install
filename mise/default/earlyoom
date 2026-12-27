@@ -1,0 +1,2 @@
+# Options to pass to earlyoom (protects the Wayland desktop session and sshd)
+EARLYOOM_ARGS="-r 3600 -n --avoid '(^|/)(init|systemd|river|paddy|waybar|fcitx5|Xwayland|sshd)$'"
