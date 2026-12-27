@@ -54,8 +54,7 @@
   "custom/screenshot": {
     "format": "󰻿",
     "tooltip": false,
-    "on-click": "uwsm app -t service -- mark-shot -r -t cs",
-    "on-click-right": "uwsm app -t service -- mark-shot"
+    "on-click": "uwsm app -t service -- mark-shot"
   },
   "custom/screenrecord": {
     "format": "{icon} {text}",
