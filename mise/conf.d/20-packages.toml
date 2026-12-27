@@ -93,7 +93,6 @@
 "pacman:wireless-regdb" = "latest"
 "pacman:qrencode" = "latest"
 "pacman:fprintd" = "latest"
-"aur:howdy" = "latest"
 "pacman:bluez" = "latest"
 "pacman:bluez-utils" = "latest"
 "pacman:thermald" = "latest"
