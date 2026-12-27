@@ -140,6 +140,7 @@
 "pacman:kicad" = "latest"
 "pacman:kicad-library" = "latest"
 "pacman:kicad-library-3d" = "latest"
+"pacman:ngspice" = "latest"
 "pacman:prusa-slicer" = "latest"
 "pacman:jadx" = "latest"
 "aur:famistudio-bin" = "latest"

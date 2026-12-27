@@ -1,14 +1,17 @@
 # System initialization hook: runs before package manager installation
 [bootstrap.hooks.pre-packages]
-run = "mise/hooks/pre-packages.sh"
+description = "Bootstrap keyring, base-devel, archlinuxcn, yay, and login drop-in"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/pre-packages.sh"
 
 # Post-packages hook: install supplementary pixel fonts from GitHub releases
 [bootstrap.hooks.post-packages]
-run = "mise/hooks/post-packages.sh"
+description = "Install supplementary pixel fonts from GitHub releases"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/post-packages.sh"
 
 # Post-dotfiles hook: seed runtime configuration templates and sync themes
 [bootstrap.hooks.post-dotfiles]
-run = "mise/hooks/post-dotfiles.sh"
+description = "Migrate retired names, set graphical.target, sync theme/fonts, enable fnott"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/post-dotfiles.sh"
 
 # Default login shell for the user
 [bootstrap.user]
@@ -47,7 +50,7 @@ enabled = false
 
 # Direct seamless auto-login service to River with paddy (bypassing DM and Shell)
 [bootstrap.files."/etc/systemd/system/arch-seamless-login.service"]
-source = "../systemd/system/arch-seamless-login.service"
+source = "../../../../mise/systemd/system/arch-seamless-login.service"
 owner = "root"
 group = "root"
 mode = "0644"
@@ -77,7 +80,7 @@ group = "root"
 mode = "0755"
 
 [bootstrap.files."/etc/iwd/main.conf"]
-source = "../iwd/main.conf"
+source = "../../../../mise/iwd/main.conf"
 owner = "root"
 group = "root"
 mode = "0644"
@@ -89,19 +92,19 @@ group = "root"
 mode = "0755"
 
 [bootstrap.files."/etc/systemd/network/10-container.network"]
-source = "../systemd/network/10-container.network"
+source = "../../../../mise/systemd/network/10-container.network"
 owner = "root"
 group = "root"
 mode = "0644"
 
 [bootstrap.files."/etc/systemd/network/20-wired.network"]
-source = "../systemd/network/20-wired.network"
+source = "../../../../mise/systemd/network/20-wired.network"
 owner = "root"
 group = "root"
 mode = "0644"
 
 [bootstrap.files."/etc/systemd/network/80-wifi.network"]
-source = "../systemd/network/80-wifi.network"
+source = "../../../../mise/systemd/network/80-wifi.network"
 owner = "root"
 group = "root"
 mode = "0644"
@@ -113,28 +116,28 @@ group = "root"
 mode = "0755"
 
 [bootstrap.files."/etc/pacman.d/hooks/rime-wanxiang-deploy.hook"]
-source = "../hooks/rime-wanxiang-deploy.hook"
+source = "../../../../mise/hooks/rime-wanxiang-deploy.hook"
 owner = "root"
 group = "root"
 mode = "0644"
 
 # Enable manual hardware fan control on ThinkPad (/proc/acpi/ibm/fan)
 [bootstrap.files."/etc/modprobe.d/thinkpad_acpi.conf"]
-source = "../modprobe.d/thinkpad_acpi.conf"
+source = "../../../../mise/modprobe.d/thinkpad_acpi.conf"
 owner = "root"
 group = "root"
 mode = "0644"
 
 # Grant non-root write access to /proc/acpi/ibm/fan for instant UI control
 [bootstrap.files."/etc/tmpfiles.d/thinkpad-fan.conf"]
-source = "../tmpfiles.d/thinkpad-fan.conf"
+source = "../../../../mise/tmpfiles.d/thinkpad-fan.conf"
 owner = "root"
 group = "root"
 mode = "0644"
 
 # Grant non-root write access to Intel GPU frequency nodes
 [bootstrap.files."/etc/tmpfiles.d/intel-gpu.conf"]
-source = "../tmpfiles.d/intel-gpu.conf"
+source = "../../../../mise/tmpfiles.d/intel-gpu.conf"
 owner = "root"
 group = "root"
 mode = "0644"

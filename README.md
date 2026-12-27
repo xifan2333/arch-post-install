@@ -11,11 +11,17 @@
 
 ```text
 arch-post-install/
-├── mise.toml                         # 安装步骤和配置文件映射
-├── mise/
-│   └── config.toml                   # Node、Python 等工具的版本配置
-└── dotfiles/                         # 实际的配置文件
+├── mise.toml                         # 仓库开发工具（hk/linters）与任务（check/check:drift）
+├── mise/                             # /etc 系统级静态资源（systemd/iwd/modprobe/tmpfiles/plymouth/pacman hook）
+└── dotfiles/                         # 实际的配置文件（镜像 $HOME）
     ├── .config/
+    │   └── mise/                     # 全局 mise 配置目录（~/.config/mise 软链到此）
+    │       ├── config.toml           # 全局 CLI 工具与 write_targets
+    │       ├── conf.d/
+    │       │   ├── 10-system.toml    # 系统服务、/etc 文件、login shell、bootstrap hooks
+    │       │   ├── 20-packages.toml  # 系统级 pacman / AUR 包清单
+    │       │   └── 30-dotfiles.toml  # dotfiles symlink-each 与 .tera 模板规则
+    │       └── hooks/                # pre-packages / post-packages / post-dotfiles
     ├── .local/
     └── .zshrc
 ```
@@ -30,27 +36,27 @@ arch-post-install/
 curl https://mise.run | sh
 ```
 
-然后下载本仓库：
+然后一步克隆仓库、把 `~/.config/mise` 整目录软链到 `mise/` 并完成 bootstrap：
 
 ```bash
-git clone https://github.com/xifan2333/arch-post-install.git ~/Code/arch-post-install
-cd ~/Code/arch-post-install
-~/.local/bin/mise trust
+~/.local/bin/mise bootstrap \
+  --from https://github.com/xifan2333/arch-post-install.git \
+  --from-dir ~/Code/arch-post-install \
+  --config-dir dotfiles/.config/mise \
+  --dry-run
 ```
 
-先看看 mise 准备改什么：
+确认没有问题后再去掉 `--dry-run` 换成 `--yes` 执行：
 
 ```bash
-~/.local/bin/mise bootstrap --dry-run
+~/.local/bin/mise bootstrap \
+  --from https://github.com/xifan2333/arch-post-install.git \
+  --from-dir ~/Code/arch-post-install \
+  --config-dir dotfiles/.config/mise \
+  --yes
 ```
 
-确认没有问题后再真正执行：
-
-```bash
-~/.local/bin/mise bootstrap --yes
-```
-
-执行后，mise 会安装缺少的系统软件、连接配置文件、安装缺少的命令行工具，然后运行最后的设置步骤。
+执行后，mise 会安装缺少的系统软件、连接配置文件、安装缺少的命令行工具，然后运行收尾 hook。
 
 默认还会安装这些额外内容：
 
@@ -84,52 +90,40 @@ mise bootstrap --force-dotfiles --yes
 
 ## 平时怎么用
 
-下面的命令默认在仓库目录中运行：
+因为 `~/.config/mise` 已整目录软链到仓库的 `dotfiles/.config/mise/`，下面大部分命令在**任意目录**都可以直接运行：
 
 ```bash
-cd ~/Code/arch-post-install
-```
+# dotfiles 日常快速循环（无需 sudo）
+mise dot status
+mise dot diff
+mise dot apply
 
-查看当前配置是否完整：
+# 新增 / 移除 mise 全局工具（自动回写 dotfiles/.config/mise/config.toml）
+mise use -g <tool>
+mise unuse -g <tool>
 
-```bash
+# 新增系统级 pacman / AUR 包（自动回写 dotfiles/.config/mise/conf.d/20-packages.toml）
+mise bootstrap packages use -g pacman:<pkg>
+mise bootstrap packages use -g aur:<pkg>
+
+# 完整更新（自动 fast-forward 仓库并按新配置执行 bootstrap）
+mise bootstrap --update --yes
+
+# 查看状态 / 预览 / 只跑某个部分
 mise bootstrap status
-```
-
-预览同步结果，不实际修改：
-
-```bash
 mise bootstrap --dry-run
-```
-
-同步全部内容：
-
-```bash
-mise bootstrap --yes
-```
-
-只同步配置文件：
-
-```bash
 mise bootstrap --only dotfiles --yes
-```
-
-只检查并安装工具：
-
-```bash
 mise bootstrap --only tools --yes
-```
 
-更新 mise 自己：
-
-```bash
+# 更新 mise 自己
 mise self-update
 ```
 
-不想先 `cd` 时，可以这样运行：
+检查本机 `pacman` / `AUR` 与 [20-packages.toml](dotfiles/.config/mise/conf.d/20-packages.toml) 是否滞后（只读，在仓库目录执行）：
 
 ```bash
-mise -C ~/Code/arch-post-install bootstrap --yes
+cd ~/Code/arch-post-install
+mise run check:drift
 ```
 
 ## 蓝牙和 Wi-Fi 命令
