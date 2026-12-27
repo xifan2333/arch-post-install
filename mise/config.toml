@@ -69,6 +69,6 @@ credential_command = "gh auth token"
 shell_out = true
 
 [settings.write_targets]
-dotfiles = "conf.d/30-dotfiles.toml"
-packages = "conf.d/20-packages.toml"
-tools = "config.toml"
+dotfiles = "{{ config_source | dirname }}/conf.d/30-dotfiles.toml"
+packages = "{{ config_source | dirname }}/conf.d/20-packages.toml"
+tools = "{{ config_source | dirname }}/config.toml"

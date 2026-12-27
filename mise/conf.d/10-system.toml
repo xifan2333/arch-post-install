@@ -1,17 +1,17 @@
 # System initialization hook: runs before package manager installation
 [bootstrap.hooks.pre-packages]
 description = "Bootstrap keyring, base-devel, archlinuxcn, yay, and login drop-in"
-run = "{{ mise_config_dir }}/hooks/pre-packages.sh"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/pre-packages.sh"
 
 # Post-packages hook: install supplementary pixel fonts from GitHub releases
 [bootstrap.hooks.post-packages]
 description = "Install supplementary pixel fonts from GitHub releases"
-run = "{{ mise_config_dir }}/hooks/post-packages.sh"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/post-packages.sh"
 
 # Post-dotfiles hook: seed runtime configuration templates and sync themes
 [bootstrap.hooks.post-dotfiles]
 description = "Migrate retired names, set graphical.target, sync theme/fonts, enable fnott"
-run = "{{ mise_config_dir }}/hooks/post-dotfiles.sh"
+run = "${XDG_CONFIG_HOME:-$HOME/.config}/mise/hooks/post-dotfiles.sh"
 
 # Default login shell for the user
 [bootstrap.user]
