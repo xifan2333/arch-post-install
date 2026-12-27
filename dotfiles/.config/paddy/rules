@@ -30,10 +30,6 @@ paddy rule-add -app-id "imv" dimensions 960 540
 paddy rule-add -app-id "mpv" float
 paddy rule-add -app-id "mpv" dimensions 960 540
 
-# Screenshot annotation
-paddy rule-add -app-id "com.gabm.satty" float
-paddy rule-add -app-id "satty" float
-
 # Webcam picture-in-picture overlay (mpv)
 paddy rule-add -app-id "pip-camera" float
 paddy rule-add -app-id "pip-camera" dimensions 185 185

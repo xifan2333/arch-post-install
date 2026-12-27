@@ -166,13 +166,13 @@ paddy map-pointer normal Super BTN_MIDDLE toggle-float
 paddy map normal Super Escape spawn custom-power lock
 paddy map normal "Super+Shift" Escape spawn uwsm app -t service -- custom-power
 
-# Screenshots (Print family)
-paddy map normal None Print spawn uwsm app -t service -- custom-capture area
-paddy map normal Shift Print spawn uwsm app -t service -- custom-capture full
-paddy map normal Super Print spawn uwsm app -t service -- custom-capture
-paddy map normal "Super+Shift" S spawn uwsm app -t service -- custom-capture edit
-paddy map normal "Super+Shift" Print spawn uwsm app -t service -- custom-capture color
-paddy map normal Control Print spawn uwsm app -t service -- custom-capture preview
+# Screenshots (Print family — mark-shot + hyprpicker)
+paddy map normal None Print spawn uwsm app -t service -- mark-shot -r -t cs
+paddy map normal Shift Print spawn uwsm app -t service -- mark-shot -f -t cs
+paddy map normal Super Print spawn uwsm app -t service -- mark-shot -S
+paddy map normal "Super+Shift" S spawn uwsm app -t service -- mark-shot
+paddy map normal "Super+Shift" Print spawn sh -c 'c=$(hyprpicker -n) && [ -n "$c" ] && printf %s "$c" | wl-copy'
+paddy map normal Control Print spawn uwsm app -t service -- mark-shot -r -t p
 
 # Volume Controls via PipeWire
 paddy map normal None XF86AudioRaiseVolume spawn wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
