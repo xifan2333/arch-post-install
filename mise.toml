@@ -36,12 +36,12 @@ description = "Format all Python, Shell, Lua, TOML, and JSON/YAML files across t
 run = "hk fix --all"
 
 [tasks."check:drift"]
-description = "Report pacman/AUR package drift against mise/conf.d/20-packages.toml (read-only)"
+description = "Report pacman/AUR package drift against dotfiles/.config/mise/conf.d/20-packages.toml (read-only)"
 run = '''
 python3 - <<'EOF'
 import pathlib, subprocess, tomllib
 
-pkgs = tomllib.loads(pathlib.Path("mise/conf.d/20-packages.toml").read_text())["bootstrap"]["packages"]
+pkgs = tomllib.loads(pathlib.Path("dotfiles/.config/mise/conf.d/20-packages.toml").read_text())["bootstrap"]["packages"]
 decl_p = {k.split(":", 1)[1] for k in pkgs if k.startswith("pacman:")}
 decl_a = {k.split(":", 1)[1] for k in pkgs if k.startswith("aur:")}
 

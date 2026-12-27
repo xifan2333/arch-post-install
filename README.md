@@ -12,15 +12,16 @@
 ```text
 arch-post-install/
 ├── mise.toml                         # 仓库开发工具（hk/linters）与任务（check/check:drift）
-├── mise/                             # 全局 mise 配置目录（~/.config/mise 软链到此）
-│   ├── config.toml                   # 全局 CLI 工具与 write_targets
-│   ├── conf.d/
-│   │   ├── 10-system.toml            # 系统服务、/etc 文件、login shell、bootstrap hooks
-│   │   ├── 20-packages.toml          # 系统级 pacman / AUR 包清单
-│   │   └── 30-dotfiles.toml          # dotfiles symlink-each 与 .tera 模板规则
-│   └── hooks/                        # pre-packages / post-packages / post-dotfiles
-└── dotfiles/                         # 实际的配置文件
+├── mise/                             # /etc 系统级静态资源（systemd/iwd/modprobe/tmpfiles/plymouth/pacman hook）
+└── dotfiles/                         # 实际的配置文件（镜像 $HOME）
     ├── .config/
+    │   └── mise/                     # 全局 mise 配置目录（~/.config/mise 软链到此）
+    │       ├── config.toml           # 全局 CLI 工具与 write_targets
+    │       ├── conf.d/
+    │       │   ├── 10-system.toml    # 系统服务、/etc 文件、login shell、bootstrap hooks
+    │       │   ├── 20-packages.toml  # 系统级 pacman / AUR 包清单
+    │       │   └── 30-dotfiles.toml  # dotfiles symlink-each 与 .tera 模板规则
+    │       └── hooks/                # pre-packages / post-packages / post-dotfiles
     ├── .local/
     └── .zshrc
 ```
@@ -41,7 +42,7 @@ curl https://mise.run | sh
 ~/.local/bin/mise bootstrap \
   --from https://github.com/xifan2333/arch-post-install.git \
   --from-dir ~/Code/arch-post-install \
-  --config-dir mise \
+  --config-dir dotfiles/.config/mise \
   --dry-run
 ```
 
@@ -51,7 +52,7 @@ curl https://mise.run | sh
 ~/.local/bin/mise bootstrap \
   --from https://github.com/xifan2333/arch-post-install.git \
   --from-dir ~/Code/arch-post-install \
-  --config-dir mise \
+  --config-dir dotfiles/.config/mise \
   --yes
 ```
 
@@ -89,7 +90,7 @@ mise bootstrap --force-dotfiles --yes
 
 ## 平时怎么用
 
-因为 `~/.config/mise` 已整目录软链到仓库的 `mise/`，下面大部分命令在**任意目录**都可以直接运行：
+因为 `~/.config/mise` 已整目录软链到仓库的 `dotfiles/.config/mise/`，下面大部分命令在**任意目录**都可以直接运行：
 
 ```bash
 # dotfiles 日常快速循环（无需 sudo）
@@ -97,11 +98,11 @@ mise dot status
 mise dot diff
 mise dot apply
 
-# 新增 / 移除 mise 全局工具（自动回写 mise/config.toml）
+# 新增 / 移除 mise 全局工具（自动回写 dotfiles/.config/mise/config.toml）
 mise use -g <tool>
 mise unuse -g <tool>
 
-# 新增系统级 pacman / AUR 包（自动回写 mise/conf.d/20-packages.toml）
+# 新增系统级 pacman / AUR 包（自动回写 dotfiles/.config/mise/conf.d/20-packages.toml）
 mise bootstrap packages use -g pacman:<pkg>
 mise bootstrap packages use -g aur:<pkg>
 
@@ -118,7 +119,7 @@ mise bootstrap --only tools --yes
 mise self-update
 ```
 
-检查本机 `pacman` / `AUR` 与 [20-packages.toml](mise/conf.d/20-packages.toml) 是否滞后（只读，在仓库目录执行）：
+检查本机 `pacman` / `AUR` 与 [20-packages.toml](dotfiles/.config/mise/conf.d/20-packages.toml) 是否滞后（只读，在仓库目录执行）：
 
 ```bash
 cd ~/Code/arch-post-install

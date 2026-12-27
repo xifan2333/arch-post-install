@@ -7,7 +7,7 @@ migrate_command_names() {
     local repo_root old_state new_state unit state relative target expected
     local needs_migration=false
     local -a retired_links=()
-    repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+    repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
     old_state="${XDG_STATE_HOME:-$HOME/.local/state}/custom-stream-title"
     new_state="${XDG_STATE_HOME:-$HOME/.local/state}/custom-title"
 
@@ -65,7 +65,7 @@ else
     SUDO=""
 fi
 
-repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)
 
 # Ensure systemd boots into graphical.target directly for seamless desktop autologin
 if command -v systemctl &>/dev/null; then
