@@ -65,6 +65,8 @@ else
     SUDO=""
 fi
 
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+
 # Ensure systemd boots into graphical.target directly for seamless desktop autologin
 if command -v systemctl &>/dev/null; then
     if [[ "$(systemctl get-default 2>/dev/null || true)" != "graphical.target" ]]; then
@@ -73,20 +75,14 @@ if command -v systemctl &>/dev/null; then
     fi
 fi
 
-# Ensure global user tools declared in ~/.config/mise/config.toml are installed
-if command -v mise &>/dev/null; then
-    printf 'post-dotfiles: converging global user CLI tools via mise...\n'
-    mise install -g -y 2>/dev/null || true
-fi
-
 # Apply active or default desktop theme (renders templates to ~/.local/state/theme)
-if [[ -x "dotfiles/.local/bin/custom-theme" ]]; then
+if [[ -x "$repo_root/dotfiles/.local/bin/custom-theme" ]]; then
     printf 'post-dotfiles: refreshing desktop theme...\n'
-    current_theme=$(dotfiles/.local/bin/custom-theme current)
+    current_theme=$("$repo_root/dotfiles/.local/bin/custom-theme" current)
     if [[ -n "$current_theme" ]]; then
-        dotfiles/.local/bin/custom-theme refresh
+        "$repo_root/dotfiles/.local/bin/custom-theme" refresh
     else
-        dotfiles/.local/bin/custom-theme set tokyo-night
+        "$repo_root/dotfiles/.local/bin/custom-theme" set tokyo-night
     fi
 fi
 
