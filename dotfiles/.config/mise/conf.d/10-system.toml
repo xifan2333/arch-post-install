@@ -38,6 +38,10 @@ enabled = true
 state = "running"
 enabled = true
 
+[bootstrap.services.earlyoom]
+state = "running"
+enabled = true
+
 # Pure suckless network stack: systemd-networkd for wired, iwd for Wi-Fi
 [bootstrap.services.systemd-networkd]
 state = "running"
