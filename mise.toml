@@ -34,3 +34,41 @@ run = "hk check --check --all"
 [tasks.format]
 description = "Format all Python, Shell, Lua, TOML, and JSON/YAML files across the repository"
 run = "hk fix --all"
+
+[tasks."check:drift"]
+description = "Report pacman/AUR package drift against mise/conf.d/20-packages.toml (read-only)"
+run = '''
+python3 - <<'EOF'
+import pathlib, subprocess, tomllib
+
+pkgs = tomllib.loads(pathlib.Path("mise/conf.d/20-packages.toml").read_text())["bootstrap"]["packages"]
+decl_p = {k.split(":", 1)[1] for k in pkgs if k.startswith("pacman:")}
+decl_a = {k.split(":", 1)[1] for k in pkgs if k.startswith("aur:")}
+
+def lines(cmd):
+    return {l.strip() for l in subprocess.check_output(cmd, text=True).splitlines() if l.strip()}
+
+sys_p = lines(["pacman", "-Qqen"])
+sys_a = {p for p in lines(["pacman", "-Qqm"]) if not p.endswith("-debug")}
+sys_all = lines(["pacman", "-Qq"])
+
+base = {
+    "archlinuxcn-keyring", "base", "base-devel", "btrfs-progs", "dosfstools",
+    "efibootmgr", "exfatprogs", "intel-ucode", "linux-firmware",
+    "linux-firmware-intel", "linux-firmware-whence", "linux-lts", "linux-zen",
+    "lvm2", "mkinitcpio", "sudo", "zram-generator",
+}
+
+def show(title, items):
+    if items:
+        print(title)
+        for item in items:
+            print(f"  {item}")
+
+show("pacman: installed but undeclared:", sorted(sys_p - decl_p - base))
+show("pacman: declared but missing:", sorted(decl_p - sys_all))
+show("pacman: declared but installed as dep:", sorted((decl_p - sys_p) & sys_all))
+show("aur: installed but undeclared (non-debug):", sorted(sys_a - decl_a))
+show("aur: declared but missing:", sorted(decl_a - sys_all))
+EOF
+'''
