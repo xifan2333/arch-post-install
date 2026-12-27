@@ -51,6 +51,7 @@ pi = "latest"
 ripgrep = "latest"
 shfmt = "latest"
 starship = "latest"
+typst = "latest"
 uv = "latest"
 yazi = "latest"
 yq = "latest"
@@ -66,3 +67,8 @@ credential_command = "gh auth token"
 
 [settings.npm]
 shell_out = true
+
+[settings.write_targets]
+dotfiles = "conf.d/30-dotfiles.toml"
+packages = "conf.d/20-packages.toml"
+tools = "config.toml"
