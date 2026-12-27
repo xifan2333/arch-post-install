@@ -3,6 +3,8 @@
 "pacman:android-tools" = "latest"
 "pacman:android-udev" = "latest"
 "pacman:clang" = "latest"
+"pacman:compsize" = "latest"
+"pacman:earlyoom" = "latest"
 "pacman:git" = "latest"
 "pacman:github-cli" = "latest"
 "pacman:man-db" = "latest"
