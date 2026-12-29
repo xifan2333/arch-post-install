@@ -177,3 +177,10 @@ source = "../../../../mise/tmpfiles.d/intel-gpu.conf"
 owner = "root"
 group = "root"
 mode = "0644"
+
+# Limit ThinkPad BAT0 charging to 75%-80% to extend battery lifespan on AC
+[bootstrap.files."/etc/tmpfiles.d/thinkpad-battery.conf"]
+source = "../../../../mise/tmpfiles.d/thinkpad-battery.conf"
+owner = "root"
+group = "root"
+mode = "0644"
