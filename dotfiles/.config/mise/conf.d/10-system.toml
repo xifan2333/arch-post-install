@@ -109,6 +109,51 @@ enabled = true
 state = "stopped"
 enabled = false
 
+# On-demand printing: socket activation for CUPS
+[bootstrap.services."cups.socket"]
+state = "running"
+enabled = true
+
+[bootstrap.services.cups]
+state = "stopped"
+enabled = false
+
+# Cap systemd-journald disk and RAM usage
+[bootstrap.directories."/etc/systemd/journald.conf.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/systemd/journald.conf.d/10-size.conf"]
+source = "../../../../mise/systemd/journald.conf.d/10-size.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Speed up local AUR builds: parallel make, skip -debug packages, skip zstd re-pack
+[bootstrap.directories."/etc/makepkg.conf.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/makepkg.conf.d/performance.conf"]
+source = "../../../../mise/makepkg.conf.d/performance.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Use mq-deadline I/O scheduler on SATA SSDs
+[bootstrap.directories."/etc/udev/rules.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/udev/rules.d/60-ioschedulers.rules"]
+source = "../../../../mise/udev/rules.d/60-ioschedulers.rules"
+owner = "root"
+group = "root"
+mode = "0644"
+
 # Configure iwd with built-in lightweight network/DHCP configuration
 [bootstrap.directories."/etc/iwd"]
 owner = "root"
