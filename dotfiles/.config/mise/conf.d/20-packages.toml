@@ -9,7 +9,6 @@
 "pacman:github-cli" = "latest"
 "pacman:man-db" = "latest"
 "pacman:man-pages" = "latest"
-"pacman:mitmproxy" = "latest"
 "pacman:openssh" = "latest"
 "pacman:pacman-contrib" = "latest"
 "pacman:rizin" = "latest"
