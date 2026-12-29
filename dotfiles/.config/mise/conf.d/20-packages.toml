@@ -11,6 +11,7 @@
 "pacman:man-pages" = "latest"
 "pacman:openssh" = "latest"
 "pacman:pacman-contrib" = "latest"
+"pacman:rizin" = "latest"
 "pacman:tcpdump" = "latest"
 "pacman:unzip" = "latest"
 "pacman:yay" = "latest"
