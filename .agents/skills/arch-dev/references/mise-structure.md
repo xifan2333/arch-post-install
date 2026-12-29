@@ -14,15 +14,17 @@ arch-post-install/
 │   ├── [tasks.lint]                   #    Full repo static analysis
 │   └── [tasks.format]                 #    Full repo auto-formatting
 │
-└── mise/
+├── mise/                              # /etc static assets (systemd, iwd, modprobe, tmpfiles, sysctl, plymouth, pacman hooks)
+└── dotfiles/.config/mise/             # 2. GLOBAL MACHINE CONFIG (~/.config/mise -> here)
+    ├── config.toml                    #    Global CLI tools & write_targets
     ├── hooks/
     │   ├── pre-packages.sh            #    Pre-packages setup hook (base-devel, archlinuxcn, yay)
-    │   ├── post-dotfiles.sh           #    Post-dotfiles runtime config seeding & theme sync
-    │   └── rime-wanxiang-deploy.hook  #    Pacman deployment hook (for /etc)
-    └── conf.d/                        # 2. SYSTEM STATE CONFIG (FRAGMENTS)
+    │   ├── post-packages.sh           #    Post-packages pixel fonts hook
+    │   └── post-dotfiles.sh           #    Post-dotfiles runtime setup & theme/font sync
+    └── conf.d/                        #    System state fragments
         ├── 10-system.toml             #    System services, hooks & privileged files
         ├── 20-packages.toml           #    Declarative pacman: and aur: packages
-        └── 30-dotfiles.toml           #    Dotfiles symlink-each mappings
+        └── 30-dotfiles.toml           #    Dotfiles symlink-each & .tera mappings
 ```
 
 ## Layer 1: Repo Dev & Quality (`mise.toml`)
@@ -68,9 +70,9 @@ prettier --write .
 - Pre-commit uses hk for fast incremental staged-file checks (~0.05s).
 - `mise run lint` and `mise run format` allow manual whole-repo sweeps anytime.
 
-## Layer 2: System Bootstrap Config (`mise/conf.d/*.toml`)
+## Layer 2: Global Machine & Bootstrap Config (`dotfiles/.config/mise/`)
 
-Mise auto-loads `mise/conf.d/*.toml` fragments **alphabetically**. The numeric
+Mise auto-loads `dotfiles/.config/mise/conf.d/*.toml` fragments **alphabetically** (via `~/.config/mise` symlink). The numeric
 prefix establishes dependency order:
 
 - `10-system.toml` — system services, privileged files, and lifecycle hooks
@@ -89,7 +91,7 @@ native `[bootstrap.*]` and `[dotfiles]` sections.
 ## Declarative AUR Package Management
 
 Mise natively supports `aur:` package declarations inside `[bootstrap.packages]`
-alongside official `pacman:` packages. The pre-packages hook (`mise/hooks/pre-packages.sh`)
+alongside official `pacman:` packages. The pre-packages hook (`dotfiles/.config/mise/hooks/pre-packages.sh`)
 ensures `base-devel`, the official `[archlinuxcn]` repository, and `yay` are
 installed before package resolution begins. Mise then uses `yay` to install
 all declared `aur:*` packages without requiring imperative bash scripts.

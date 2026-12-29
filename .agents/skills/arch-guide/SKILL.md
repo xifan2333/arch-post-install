@@ -4,7 +4,7 @@ description: >
   REQUIRED when provisioning a machine, restoring the desktop environment after
   archinstall, managing system packages, configuring system services, or using
   the River suckless desktop environment. Use whenever running mise bootstrap,
-  declaring official pacman or AUR packages in mise/conf.d/20-packages.toml,
+  declaring official pacman or AUR packages in dotfiles/.config/mise/conf.d/20-packages.toml,
   configuring system services or privileged files in 10-system.toml, mapping
   dotfiles in 30-dotfiles.toml, configuring paddy window manager, Fcitx5 + Rime
   Chinese IME, ThinkPad hardware controls, or audio/multimedia. Trigger on: 恢复桌面,
@@ -45,9 +45,9 @@ Log out and log back into TTY1. The environment launches `river` automatically.
 
 ## 2. Declarative Machine Configuration Cheatsheet
 
-Always edit the declarative sources in `mise/conf.d/`:
+Always edit the declarative sources in `dotfiles/.config/mise/conf.d/`:
 
-### Adding Packages (`mise/conf.d/20-packages.toml`)
+### Adding Packages (`dotfiles/.config/mise/conf.d/20-packages.toml`)
 
 Mise natively manages official Arch packages and AUR packages side by side:
 
@@ -68,7 +68,7 @@ mise bootstrap packages status
 mise bootstrap plan
 ```
 
-### Managing System Services (`mise/conf.d/10-system.toml`)
+### Managing System Services (`dotfiles/.config/mise/conf.d/10-system.toml`)
 
 Declare systemd system services state directly:
 
@@ -82,7 +82,7 @@ state = "running"
 enabled = true
 ```
 
-### Managing Dotfiles (`mise/conf.d/30-dotfiles.toml`)
+### Managing Dotfiles (`dotfiles/.config/mise/conf.d/30-dotfiles.toml`)
 
 Map configuration directories from `dotfiles/` into `$HOME`:
 
@@ -114,10 +114,9 @@ Non-root write permissions are granted via `/etc/tmpfiles.d/`:
 
 ## 5. Desktop CLI
 
-All 19 repository-owned desktop utilities use `custom-<domain>`; legacy command aliases have been removed:
+All 18 repository-owned desktop utilities use `custom-<domain>`; legacy command aliases have been removed (screenshots & OCR are handled natively by `mark-shot`):
 - `custom-theme set <name>` / `custom-theme menu`: switch desktop themes.
 - `custom-hardware fan` / `custom-hardware gpu`: inspect/control hardware.
-- `custom-capture ocr` / `custom-ocr`: capture screen region and copy recognized text.
 - `custom-i18n get <key>`: query localized strings.
 - `custom-font menu` / `custom-font current`: select or inspect desktop fonts.
 - `custom-record start record` / `custom-record start stream`: start mutually exclusive recording or streaming; `custom-record stop` stops either mode.

@@ -11,11 +11,11 @@ Always edit source files within this repository. The `~/.config` and `~/.local` 
 | Goal | Target File / Directory |
 | --- | --- |
 | Repo dev tools & linters | `mise.toml` → `[tools]` |
-| System services, hooks & privileged files | `mise/conf.d/10-system.toml` |
-| Machine packages (pacman & aur) | `mise/conf.d/20-packages.toml` |
-| Dotfile symlink mappings | `mise/conf.d/30-dotfiles.toml` |
-| Pre-packages bootstrap hook | `mise/hooks/pre-packages.sh` |
-| Post-dotfiles runtime hook | `mise/hooks/post-dotfiles.sh` |
+| System services, hooks & privileged files | `dotfiles/.config/mise/conf.d/10-system.toml` |
+| Machine packages (pacman & aur) | `dotfiles/.config/mise/conf.d/20-packages.toml` |
+| Dotfile symlink mappings | `dotfiles/.config/mise/conf.d/30-dotfiles.toml` |
+| Pre-packages bootstrap hook | `dotfiles/.config/mise/hooks/pre-packages.sh` |
+| Post-dotfiles runtime hook | `dotfiles/.config/mise/hooks/post-dotfiles.sh` |
 | Window manager (paddy) & desktop rules | `dotfiles/.config/paddy/` |
 | State collectors & CLI tools | `dotfiles/.local/bin/` |
 | Dotfile sources | `dotfiles/` (never edit target symlinks directly) |

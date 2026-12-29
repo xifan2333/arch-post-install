@@ -4,7 +4,7 @@ description: >
   REQUIRED for developing, maintaining, and testing this personal Arch Linux +
   River desktop repository. Use whenever editing dev tooling (mise.toml),
   configuring git hooks/linters (hk.pkl), editing pre/post bootstrap hooks
-  (mise/hooks/*), running code quality gates (mise run check:plan, check:changed,
+  (dotfiles/.config/mise/hooks/*), running code quality gates (mise run check:plan, check:changed,
   fix, lint), or following the strict Chronological Issue + Draft PR workflow
   (SOP). Trigger on: 开PR/提PR, Draft PR 工作流, 单任务循环提交, 代码体检与格式化自检,
   调整 linter.
@@ -46,7 +46,7 @@ Read the matching reference before editing:
 
 - [`references/principles.md`](references/principles.md) — supreme architectural manifesto and guidelines.
 - [`references/issue-pr-workflow.md`](references/issue-pr-workflow.md) — mandatory Issue + Draft PR driven development workflow (SOP), Dual-Planning model, single-item loop, and merge.
-- [`references/mise-structure.md`](references/mise-structure.md) — the two-layer mise configuration (Repo Dev in `mise.toml`, Declarative Machine Spec in `mise/conf.d/*.toml`, Lifecycle Hooks in `mise/hooks/*.sh`).
+- [`references/mise-structure.md`](references/mise-structure.md) — the two-layer mise configuration (Repo Dev in `mise.toml`, Global Machine Spec in `dotfiles/.config/mise/` including `conf.d/*.toml` and `hooks/*.sh`).
 - [`references/workflows.md`](references/workflows.md) — git/hk conventions, linters, formatters, and task commands.
 
 ## Where Edits Go
@@ -55,11 +55,11 @@ Read the matching reference before editing:
 | --- | --- |
 | Add/change a repo linter or dev tool | `mise.toml` → `[tools]` |
 | Add/update repo check or format tasks | `mise.toml` → `[tasks.*]` |
-| Configure system services or privileged files | `mise/conf.d/10-system.toml` |
-| Add a system package (pacman or aur) | `mise/conf.d/20-packages.toml` |
-| Map a dotfile into `~/.config` / `~/.local` | `mise/conf.d/30-dotfiles.toml` |
-| Update pre-packages setup hook | `mise/hooks/pre-packages.sh` |
-| Update post-dotfiles runtime hook | `mise/hooks/post-dotfiles.sh` |
+| Configure system services or privileged files | `dotfiles/.config/mise/conf.d/10-system.toml` |
+| Add a system package (pacman or aur) | `dotfiles/.config/mise/conf.d/20-packages.toml` |
+| Map a dotfile into `~/.config` / `~/.local` | `dotfiles/.config/mise/conf.d/30-dotfiles.toml` |
+| Update pre-packages setup hook | `dotfiles/.config/mise/hooks/pre-packages.sh` |
+| Update post-dotfiles runtime hook | `dotfiles/.config/mise/hooks/post-dotfiles.sh` |
 | Configure paddy window manager & desktop rules | `dotfiles/.config/paddy/` |
 | Manage state collectors & CLI tools | `dotfiles/.local/bin/` |
 | Dotfile sources | `dotfiles/` (never edit target symlinks directly) |

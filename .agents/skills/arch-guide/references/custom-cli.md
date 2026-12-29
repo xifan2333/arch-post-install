@@ -1,14 +1,15 @@
 # Desktop custom commands
 
-All 19 repository-owned desktop commands use the `custom-` namespace:
+All 18 repository-owned desktop commands use the `custom-` namespace:
 `custom-audio`, `custom-bluetooth`, `custom-camera`, `custom-captions`,
-`custom-capture`, `custom-clipboard`, `custom-danmaku`, `custom-font`,
-`custom-hardware`, `custom-i18n`, `custom-keystrokes`, `custom-ocr`,
+`custom-clipboard`, `custom-danmaku`, `custom-font`,
+`custom-hardware`, `custom-i18n`, `custom-keystrokes`,
 `custom-power`, `custom-record`, `custom-theme`,
-`custom-title`, `custom-wallhaven`, `custom-wallpaper`, and `custom-wifi`.
+`custom-title`, `custom-wallhaven`, `custom-wallpaper`, `custom-wifi`,
+and `custom-windows`.
 Use `--help` for their command syntax. Legacy executable and desktop-entry
-names have been removed. Captions uses Python; the other 18 commands
-use Bash.
+names have been removed (screenshots and OCR are handled natively by `mark-shot`).
+Bluetooth and captions use Python; the other 16 commands use Bash.
 
 Commands use their declared tools. They do not try alternative executables,
 state directories, translation dictionaries, privilege helpers, or fabricated
@@ -228,7 +229,6 @@ stdout is redirected. `random` uses Wallhaven's random sorting and fails when
 no images match. A failed download leaves an existing target untouched.
 
 ```bash
-custom-capture full -o - | custom-ocr -
 custom-wallhaven download 852109 -o "$XDG_PICTURES_DIR/wallpapers/example.jpg"
 custom-wallhaven download 852109 -o - | custom-wallpaper set --image-stdin
 printf '%s\n' /path/to/image.png | custom-wallpaper set -
