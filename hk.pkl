@@ -23,6 +23,13 @@ steps {
   ["prettier"] = (Builtins.prettier) {
     glob = List("*.json", "*.jsonc", "*.yaml", "*.yml")
   }
+
+  ["gitleaks"] {
+    check = new CommandSpec {
+      command = new Command { argv = List("gitleaks", "dir", "--no-banner", "--redact", ".") }
+      effect = "read"
+    }
+  }
 }
 
 local conventional_types = "build,chore,docs,feat,fix,perf,refactor,revert,style,test"
