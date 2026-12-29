@@ -1,0 +1,2 @@
+# Use mq-deadline on SATA SSDs to minimize CPU scheduling overhead on 2-core CPUs
+ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
