@@ -53,16 +53,16 @@ state = "stopped"
 enabled = false
 masked = true
 
-# Tune zram capacity to match 16 GiB RAM (zstd compresses cold pages ~2.6:1)
-[bootstrap.files."/etc/systemd/zram-generator.conf"]
-source = "../../../../mise/systemd/zram-generator.conf"
+# Configure zswap (zstd, 25% pool, LRU shrinker) over disk swapfile
+[bootstrap.files."/etc/tmpfiles.d/zswap.conf"]
+source = "../../../../mise/tmpfiles.d/zswap.conf"
 owner = "root"
 group = "root"
 mode = "0644"
 
-# Tune zram swap aggressiveness and SATA SSD dirty writeback thresholds
-[bootstrap.files."/etc/sysctl.d/99-zram-tuning.conf"]
-source = "../../../../mise/sysctl.d/99-zram-tuning.conf"
+# Tune swap aggressiveness and SATA SSD dirty writeback thresholds
+[bootstrap.files."/etc/sysctl.d/99-swap-tuning.conf"]
+source = "../../../../mise/sysctl.d/99-swap-tuning.conf"
 owner = "root"
 group = "root"
 mode = "0644"
