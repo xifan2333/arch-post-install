@@ -34,7 +34,6 @@
 "pacman:ffmpeg" = "latest"
 "pacman:wl-clipboard" = "latest"
 "pacman:cliphist" = "latest"
-"pacman:hyprpicker" = "latest"
 "pacman:imagemagick" = "latest"
 "aur:wayhud-bin" = "latest"
 "pacman:wlr-randr" = "latest"

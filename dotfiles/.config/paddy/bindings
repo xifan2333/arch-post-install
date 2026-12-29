@@ -166,12 +166,11 @@ paddy map-pointer normal Super BTN_MIDDLE toggle-float
 paddy map normal Super Escape spawn custom-power lock
 paddy map normal "Super+Shift" Escape spawn uwsm app -t service -- custom-power
 
-# Screenshots (Print family — mark-shot + hyprpicker)
+# Screenshots (Print family — mark-shot)
 paddy map normal None Print spawn uwsm app -t service -- mark-shot
 paddy map normal Shift Print spawn uwsm app -t service -- mark-shot -f -t cs
 paddy map normal Super Print spawn uwsm app -t service -- mark-shot -S
 paddy map normal "Super+Shift" S spawn uwsm app -t service -- mark-shot
-paddy map normal "Super+Shift" Print spawn sh -c 'c=$(hyprpicker -n) && [ -n "$c" ] && printf %s "$c" | wl-copy'
 paddy map normal Control Print spawn uwsm app -t service -- mark-shot -r -t p
 
 # Volume Controls via PipeWire

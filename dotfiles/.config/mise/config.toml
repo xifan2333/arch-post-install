@@ -50,7 +50,6 @@ pi = "latest"
 "pipx:lizard" = "latest"
 "pipx:pioarduino" = "latest"
 "pipx:yt-dlp" = { version = "latest", uvx_args = "--with secretstorage" }
-"pypi:ast-grep-cli" = "latest"
 ripgrep = "latest"
 shfmt = "latest"
 starship = "latest"
