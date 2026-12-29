@@ -23,7 +23,7 @@ Understanding the architectural boundary between `mise bootstrap` and `mise dot`
 
 ## 2. The Stow-Style Symlink Model
 
-The mapping is declared in `mise/conf.d/30-dotfiles.toml` with `dotfiles.default_mode = "symlink-each"`:
+The mapping is declared in `dotfiles/.config/mise/conf.d/30-dotfiles.toml` with `dotfiles.default_mode = "symlink-each"`:
 
 ```toml
 [settings]
@@ -79,11 +79,11 @@ Upstream `mise dot` protects `mode = "template"` entries by default:
 
 ## 4. Sensitive Configs & `.example` Templating
 
-Sensitive or machine-specific configs are stored as `*.example` templates and excluded from direct symlinking. They are seeded by the `mise/hooks/post-dotfiles.sh` hook on first run only:
+Sensitive or machine-specific configs are stored as `*.example` templates and excluded from direct symlinking. They are seeded by the `dotfiles/.config/mise/hooks/post-dotfiles.sh` hook on first run only:
 
 - `dotfiles/.config/screenrecord/*.conf.example`
 - `dotfiles/.config/dmnotifier/config.yaml.example`
 - `dotfiles/.config/vinput/config.json.example` (mode 0600)
 - `dotfiles/.config/qutebrowser/translate.json.example` (mode 0600)
 
-`mise/hooks/post-dotfiles.sh` uses `install -D -m <mode>` and writes only when the file is **missing**, preserving any existing local configurations.
+`dotfiles/.config/mise/hooks/post-dotfiles.sh` uses `install -D -m <mode>` and writes only when the file is **missing**, preserving any existing local configurations.

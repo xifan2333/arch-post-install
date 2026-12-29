@@ -147,7 +147,6 @@
   "help_audio": "Usage: custom-audio [menu|list|current] [sink|source]; custom-audio set <id> [sink|source]",
   "help_power": "Usage: custom-power [menu|lock|suspend|logout|reboot|shutdown]",
   "help_clipboard": "Usage: custom-clipboard [menu|list|clear]",
-  "help_ocr": "Usage: custom-ocr [<image-path>|-] (default: stdin)",
   "help_keystrokes": "Usage: custom-keystrokes [toggle|start|stop|status]",
   "help_hardware": "Usage: custom-hardware [status|menu|profile [status|list|set <performance|balanced|power-saver>|menu]|fan [status|auto|full|0-7|toggle|menu]|gpu [status|cur|min|max|auto|toggle|<MHz>|menu]]",
   "help_wallhaven": "Usage: custom-wallhaven [menu [query]|search <query>|random <query>|download <id|url> [-o <path|->]]; download streams bytes when stdout is redirected; menu and random print a saved path.",

@@ -147,7 +147,6 @@
   "help_audio": "用法：custom-audio [menu|list|current] [sink|source]；custom-audio set <id> [sink|source]",
   "help_power": "用法：custom-power [menu|lock|suspend|logout|reboot|shutdown]",
   "help_clipboard": "用法：custom-clipboard [menu|list|clear]",
-  "help_ocr": "用法：custom-ocr [<图片路径>|-]（默认：标准输入）",
   "help_keystrokes": "用法：custom-keystrokes [toggle|start|stop|status]",
   "help_hardware": "用法：custom-hardware [status|menu|profile [status|list|set <performance|balanced|power-saver>|menu]|fan [status|auto|full|0-7|toggle|menu]|gpu [status|cur|min|max|auto|toggle|<MHz>|menu]]",
   "help_wallhaven": "用法：custom-wallhaven [menu [关键词]|search <关键词>|random <关键词>|download <id|url> [-o <路径|->]]；download 重定向时输出图片字节，menu 和 random 输出保存路径。",

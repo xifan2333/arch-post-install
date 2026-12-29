@@ -40,26 +40,26 @@ mise bootstrap --yes
 
 Mise executes the declarative convergence pipeline in strict order:
 
-1. **`[bootstrap.hooks.pre-packages]`** (`mise/hooks/pre-packages.sh`):
+1. **`[bootstrap.hooks.pre-packages]`** (`dotfiles/.config/mise/hooks/pre-packages.sh`):
    - Initializes pacman keyring if corrupted/empty.
    - Updates `archlinux-keyring` and installs `base-devel` build prerequisites.
    - Configures the official `[archlinuxcn]` repository (`https://repo.archlinuxcn.org/$arch`).
    - Installs `archlinuxcn-keyring`.
    - Installs prebuilt `yay` binary from archlinuxcn.
-2. **`[bootstrap.packages]`** (`mise/conf.d/20-packages.toml`):
+2. **`[bootstrap.packages]`** (`dotfiles/.config/mise/conf.d/20-packages.toml`):
    - Installs official packages via `pacman:`.
    - Installs AUR packages natively via `aur:` using `yay`.
-3. **`[bootstrap.files]` & `[bootstrap.directories]`** (`mise/conf.d/10-system.toml`):
-   - Converges `/etc/tmpfiles.d/` (ThinkPad fan & Intel GPU frequency permissions).
+3. **`[bootstrap.files]` & `[bootstrap.directories]`** (`dotfiles/.config/mise/conf.d/10-system.toml`):
+   - Converges `/etc/tmpfiles.d/` (ThinkPad fan, Intel GPU frequency, zswap parameters).
    - Converges `/etc/modprobe.d/thinkpad_acpi.conf`.
    - Installs Rime deployment pacman hook (`/etc/pacman.d/hooks/rime-wanxiang-deploy.hook`).
-4. **`[bootstrap.services]`** (`mise/conf.d/10-system.toml`):
+4. **`[bootstrap.services]`** (`dotfiles/.config/mise/conf.d/10-system.toml`):
    - Enables and starts `bluetooth.service` and `systemd-timesyncd.service`.
-5. **`[dotfiles]`** (`mise/conf.d/30-dotfiles.toml`):
+5. **`[dotfiles]`** (`dotfiles/.config/mise/conf.d/30-dotfiles.toml`):
    - Symlinks all user configuration files into `~/.config` and `~/.local` using `symlink-each`.
-6. **`[bootstrap.user]`** (`mise/conf.d/10-system.toml`):
+6. **`[bootstrap.user]`** (`dotfiles/.config/mise/conf.d/10-system.toml`):
    - Converges the login shell to `/usr/bin/zsh`.
-7. **`[bootstrap.hooks.post-dotfiles]`** (`mise/hooks/post-dotfiles.sh`):
+7. **`[bootstrap.hooks.post-dotfiles]`** (`dotfiles/.config/mise/hooks/post-dotfiles.sh`):
    - Seeds initial runtime configs from `.example` templates.
    - Runs `fcitx5-theme-sync` for offline Chinese IME theming.
 

@@ -209,7 +209,7 @@ All desktop utilities, custom commands, and scripts under `dotfiles/.local/bin/`
 To maintain consistent muscle memory and visual harmony across all CLI menus:
 
 1. **Level & Cognitive Load**:
-   - **Single-Level Flat Menu**: Used when options $\le 8$ and have no sub-attributes (e.g. `custom-power`, `custom-capture`).
+   - **Single-Level Flat Menu**: Used when options $\le 8$ and have no sub-attributes (e.g. `custom-power`, `custom-clipboard`).
    - **Two-Level Menu**: Used when separating mode dispatch from entity browsing, or when items exceed 15 (e.g. `custom-wallpaper`: mode menu -> wallpaper picker).
    - **Navigation Semantics**: Submenus must provide a localized `_back` option. Esc key must always safely cancel with zero side-effects (`exit 0` / `return 0`).
 2. **Visual Format & NerdFont Glyphs**:
