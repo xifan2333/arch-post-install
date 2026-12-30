@@ -124,7 +124,7 @@
 # Daily Applications (GUI & AUR)
 "pacman:chromium" = "latest"
 "pacman:firefox" = "latest"
-"pacman:pcmanfm" = "latest"
+"pacman:winc" = "latest"
 "pacman:gvfs" = "latest"
 "pacman:localsend" = "latest"
 "pacman:remmina" = "latest"
