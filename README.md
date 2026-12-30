@@ -232,7 +232,7 @@ mise bootstrap dotfiles unapply --yes
 
 ## 办公文档
 
-[默认应用配置](dotfiles/.config/mimeapps.list) 将 DOC、DOCX、XLS、XLSX、PPT 和 PPTX 交给 ibisOffice（`aur:ibis-office-bin`），PDF 交给 Chromium。命令行可用 `ibisOffice --read-only report.docx` 只读打开文档，或用 `officecli` 查询和编辑文档内容。
+本地 PDF、DOC、DOCX、XLS、XLSX、PPT 和 PPTX 文件[默认用 ibisOffice 打开](dotfiles/.config/mimeapps.list)（`aur:ibis-office-bin`）。命令行可用 `ibisOffice --read-only report.docx` 只读打开文档，或用 `officecli` 查询和编辑文档内容。
 
 ## 像素字体
 
