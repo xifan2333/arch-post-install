@@ -20,7 +20,7 @@ paddy map normal Alt Space toggle-floating-views
 paddy map normal Super B spawn uwsm app -t service -- "${BROWSER:-chromium}"
 
 # File Manager (E)
-paddy map normal Super E spawn uwsm app -t service -- pcmanfm
+paddy map normal Super E spawn uwsm app -t service -- flea --gui
 paddy map normal "Super+Shift" E spawn uwsm app -t service -- ftty -e yazi
 
 # Clipboard (V)

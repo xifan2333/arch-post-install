@@ -20,8 +20,8 @@ paddy rule-add -app-id "wechat" float
 paddy rule-add -app-id "wechat" dimensions 1000 680
 
 # File manager (browse without splitting the master column)
-paddy rule-add -app-id "pcmanfm" float
-paddy rule-add -app-id "pcmanfm" dimensions 1000 680
+paddy rule-add -app-id "com.thisisgm.flea" float
+paddy rule-add -app-id "com.thisisgm.flea" dimensions 1000 680
 
 # Media viewers & previews
 paddy rule-add -app-id "imv" float
