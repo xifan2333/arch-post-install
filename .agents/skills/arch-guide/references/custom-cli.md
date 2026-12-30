@@ -125,8 +125,8 @@ active typography fragment in `font/fnott.ini` (11pt summary and 10pt body) to p
 Switching themes or fonts updates the unified configuration and restarts fnott.
 
 Qt uses `QT_QPA_PLATFORMTHEME=qt5ct` (required packages: `qt5ct` and `qt6ct`).
-The Qt 6 plugin also registers this key, so both versions follow the same setting,
-including Qt 5 applications such as WPS. Both plugins have native
+The Qt 6 plugin also registers this key, so both versions follow the same setting.
+Both plugins have native
 configuration-directory watchers that reload settings after a three-second debounce;
 there is no font daemon or process restart. `custom-font` combines the repository's
 `qt6ct/qt6ct.conf.template` with the selected mono font and generates a QSS font

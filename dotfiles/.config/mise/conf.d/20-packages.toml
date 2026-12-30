@@ -141,9 +141,10 @@
 "pacman:ngspice" = "latest"
 "pacman:prusa-slicer" = "latest"
 "pacman:jadx" = "latest"
+"aur:dmnotifier-bin" = "latest"
 "aur:famistudio-bin" = "latest"
 "aur:herdr-corral-bin" = "latest"
-"aur:dmnotifier-bin" = "latest"
+"aur:ibis-office-bin" = "latest"
 "aur:karing-bin" = "latest"
 "aur:magpie-bin" = "latest"
 "aur:mark-shot-bin" = "latest"
@@ -153,7 +154,6 @@
 "aur:tencent-wechat" = "latest"
 "aur:voicefox-bin" = "latest"
 "aur:vremote-bin" = "latest"
-"aur:wps-office-365-edu" = "latest"
 
 # Fonts
 "pacman:noto-fonts" = "latest"
@@ -164,5 +164,3 @@
 "pacman:ttf-sarasa-gothic" = "latest"
 "pacman:ttf-jetbrains-mono-nerd" = "latest"
 "pacman:woff2-font-awesome" = "latest"
-"aur:ttf-wps-fonts" = "latest"
-"aur:wps-office-365-edu-fonts" = "latest"

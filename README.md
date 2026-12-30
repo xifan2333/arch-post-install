@@ -5,7 +5,7 @@
 1. 把仓库里的配置文件链接到用户目录；
 2. 安装配置依赖的系统软件，例如麦克风降噪插件；
 3. 安装 Node、Python、uv、pi 等命令行工具；
-4. 做少量安装后的处理，例如设置 WPS 模式和连接 Neovim 主题。
+4. 完成字体与桌面主题等安装后配置。
 
 ## 目录结构
 
@@ -228,39 +228,11 @@ mise bootstrap dotfiles unapply --yes
 
 ## AUR 和外来软件包
 
-默认 bootstrap 会检查并补装以下软件包：
+`mise bootstrap` 通过 yay 安装 [20-packages.toml](dotfiles/.config/mise/conf.d/20-packages.toml) 中以 `aur:` 开头的软件包。用 `mise bootstrap packages status` 检查安装状态，用 `yay -Syu` 更新。
 
-```text
-dmnotifier-bin
-fcitx5-vinput-bin
-flac1.3
-herdr-corral-bin
-karing-bin
-linuxqq-appimage
-tencent-wechat
-ttf-wps-fonts
-unibarrage-bin
-wps-office-365-edu
-wps-office-365-edu-fonts
-```
+## 办公文档
 
-可以单独执行这一步：
-
-```bash
-mise run aur
-```
-
-这个任务只确认这些软件包已经安装，不会自动升级现有版本。需要更新时仍然使用 `yay -Syu`。
-
-## WPS 多组件模式
-
-`mise bootstrap` 每次都会运行这一步（bootstrap 任务依赖 `wps`），也可以单独执行：
-
-```bash
-mise run wps
-```
-
-它会把 WPS 的两个相关设置改成 `prome_independ`。重复执行也没关系：已有设置会更新，缺少的设置会补上，不会重复添加。
+[默认应用配置](dotfiles/.config/mimeapps.list) 将 DOC、DOCX、XLS、XLSX、PPT 和 PPTX 交给 ibisOffice（`aur:ibis-office-bin`），PDF 交给 Chromium。命令行可用 `ibisOffice --read-only report.docx` 只读打开文档，或用 `officecli` 查询和编辑文档内容。
 
 ## 像素字体
 
