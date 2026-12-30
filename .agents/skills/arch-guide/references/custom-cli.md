@@ -86,7 +86,7 @@ they point into this repository. Stream target history remains in `livestream`.
   `custom-font init "JetBrainsMono Nerd Font" "Sarasa Mono SC"` initializes
   missing state, preserves an existing selected pair, and regenerates
   `fuzzel.ini`, `ftty.toml`, `fnott.ini`, `fcitx5.conf`, `waybar.css`, `wayhud.css`,
-  `qt5ct.conf`, `qt6ct.conf`, and `qt.qss`. Malformed authority is
+  `qt6ct.conf`, and `qt.qss`. Malformed authority is
   an error. These consumers use mono first and CJK for missing glyphs. Fontconfig
   generic families (`monospace`, `sans-serif`, `serif`, `system-ui`, and `ui-*`)
   share the same selection, including the lock screen, HUDs, IME, Satty, and
@@ -124,10 +124,9 @@ Fnott merges the generated `theme/fnott.ini` from `themed/fnott.ini.tpl` with th
 active typography fragment in `font/fnott.ini` (11pt summary and 10pt body) to produce `${XDG_CONFIG_HOME:-$HOME/.config}/fnott/fnott.ini`.
 Switching themes or fonts updates the unified configuration and restarts fnott.
 
-Qt uses `QT_QPA_PLATFORMTHEME=qt5ct` (required packages: `qt5ct` and `qt6ct`).
-The Qt 6 plugin also registers this key, so both versions follow the same setting.
-Both plugins have native
-configuration-directory watchers that reload settings after a three-second debounce;
+Qt uses `QT_QPA_PLATFORMTHEME=qt6ct` (required package: `qt6ct`).
+The plugin has a native
+configuration-directory watcher that reloads settings after a three-second debounce;
 there is no font daemon or process restart. `custom-font` combines the repository's
 `qt6ct/qt6ct.conf.template` with the selected mono font and generates a QSS font
 family list for Qt Widgets' CJK fallback. QFont's INI serialization only preserves
@@ -136,7 +135,7 @@ symlink is replaced atomically on each synchronization so the directory watcher
 sees the event even though the generated files live under font state.
 
 Qt's Fusion style uses the semantic desktop palette generated from
-`themed/qt-colors.conf.tpl`. `custom-theme` replaces the `qt5ct/colors.conf` and `qt6ct/colors.conf` symlinks
+`themed/qt-colors.conf.tpl`. `custom-theme` replaces the `qt6ct/colors.conf` symlink
 after rendering the palette, triggering the same watcher without changing fonts.
 Icons remain Adwaita and native dialogs use GTK. Changing the platform plugin
 requires existing Qt processes to be opened once with the new environment;

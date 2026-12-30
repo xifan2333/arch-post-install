@@ -57,5 +57,4 @@ x-scheme-handler/ccswitch=magpie-ccswitch.desktop
 x-scheme-handler/antigravity=antigravity.desktop
 
 [Added Associations]
-text/markdown=obsidian.desktop;
 x-scheme-handler/antigravity=antigravity.desktop;
