@@ -19,6 +19,7 @@ fastfetch = "latest"
 fd = "latest"
 fzf = "latest"
 "github:WyattBlue/auto-editor" = "latest"
+"github:falkonda/falkonda" = { version = "latest", asset_pattern = "falkonda-linux.tar.xz", rename_exe = { "Install Falkonda" = "falkonda" }, postinstall = 'ln -sfn falkonda "$MISE_TOOL_INSTALL_PATH/ecad" && mise reshim' }
 "github:iOfficeAI/OfficeCLI" = "latest"
 "github:jswysnemc/litemiyu-acp" = "latest"
 "github:qwerprog/bili-tools" = "latest"

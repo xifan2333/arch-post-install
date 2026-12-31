@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-cad-app">
+    <comment>CAD project</comment>
+    <icon name="falkonda"/>
+    <magic priority="60"><match type="string" value="(cad-project " offset="0"/></magic>
+    <glob pattern="*.cad"/>
+  </mime-type>
+  <mime-type type="model/step">
+    <comment>STEP file</comment>
+    <icon name="falkonda"/>
+    <magic priority="50"><match type="string" value="ISO-10303-21;" offset="0"/></magic>
+    <glob pattern="*.step"/>
+    <glob pattern="*.stp"/>
+  </mime-type>
+  <mime-type type="application/x-fusion360-design">
+    <comment>Fusion 360 design</comment>
+    <icon name="falkonda"/>
+    <glob pattern="*.f3d"/>
+    <glob pattern="*.f3z"/>
+  </mime-type>
+  <mime-type type="application/x-solidworks-part">
+    <comment>SolidWorks part</comment>
+    <icon name="falkonda"/>
+    <glob pattern="*.sldprt"/>
+  </mime-type>
+  <mime-type type="application/x-solidworks-assembly">
+    <comment>SolidWorks assembly</comment>
+    <icon name="falkonda"/>
+    <glob pattern="*.sldasm"/>
+  </mime-type>
+  <mime-type type="application/x-kicad-project">
+    <comment>KiCad project</comment>
+    <glob pattern="*.kicad_pro"/>
+  </mime-type>
+  <mime-type type="application/x-kicad-schematic">
+    <comment>KiCad schematic</comment>
+    <glob pattern="*.kicad_sch"/>
+  </mime-type>
+  <mime-type type="application/x-kicad-pcb">
+    <comment>KiCad board</comment>
+    <glob pattern="*.kicad_pcb"/>
+  </mime-type>
+</mime-info>

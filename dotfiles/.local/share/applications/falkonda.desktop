@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Falkonda
+GenericName=Circuit boards and 3D parts
+Comment=Design circuit boards, the cases around them and any other part
+Exec=falkonda %f
+Icon=falkonda
+Terminal=false
+StartupNotify=true
+StartupWMClass=falkonda
+Categories=Development;Electronics;Graphics;Engineering;3DGraphics;
+Keywords=Falkonda;ecad;pcb;kicad;schematic;board;circuit;electronics;CAD;3D;model;part;case;enclosure;sketch;STEP;Fusion;F3D;SolidWorks;SLDPRT;STL;3MF;print;
+MimeType=application/x-kicad-project;application/x-kicad-schematic;application/x-kicad-pcb;application/x-cad-app;model/step;application/step;application/x-fusion360-design;application/x-solidworks-part;application/x-solidworks-assembly;
