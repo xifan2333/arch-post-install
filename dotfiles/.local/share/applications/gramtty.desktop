@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=gramtty
+GenericName=Telegram terminal client
+Comment=Chat on Telegram and interact with bots in the terminal
+Exec=ftty --app-id gramtty --title gramtty -e gramtty
+Icon=utilities-terminal
+Terminal=false
+StartupNotify=true
+StartupWMClass=gramtty
+Categories=Network;InstantMessaging;
+Keywords=Telegram;chat;messaging;bot;TUI;
