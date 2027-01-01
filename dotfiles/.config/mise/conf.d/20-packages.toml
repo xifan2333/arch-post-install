@@ -122,7 +122,6 @@
 "pacman:mpv-mpris" = "latest"
 
 # Daily Applications (GUI & AUR)
-"pacman:chromium" = "latest"
 "pacman:firefox" = "latest"
 "pacman:winc" = "latest"
 "pacman:gvfs" = "latest"
