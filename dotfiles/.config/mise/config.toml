@@ -21,7 +21,7 @@ fzf = "latest"
 "github:falkonda/falkonda" = { version = "latest", asset_pattern = "falkonda-linux.tar.xz", rename_exe = { "Install Falkonda" = "falkonda" }, postinstall = 'ln -sfn falkonda "$MISE_TOOL_INSTALL_PATH/ecad" && mise reshim' }
 "github:iOfficeAI/OfficeCLI" = "latest"
 "github:jswysnemc/litemiyu-acp" = "latest"
-"github:methamphetaminelab/gramtty" = { version = "1.9.0", asset_pattern = "gramtty-{{ version }}-x86_64-linux.tar.gz", checksum = "sha256:c4f89972efc3d0eb4820581a4bdaf1f612c159ac4df83482920f671a82e68c10" }
+"github:methamphetaminelab/gramtty" = { version = "latest", asset_pattern = "gramtty-{{ version }}-x86_64-linux.tar.gz" }
 "github:qwerprog/bili-tools" = "latest"
 "github:thisisgm/flea" = "latest"
 "github:wrong-nebula/sculta" = "latest"
