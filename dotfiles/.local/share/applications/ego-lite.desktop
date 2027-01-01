@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ego lite
+GenericName=Agent web browser
+Comment=Browse with AI agents in shared task spaces
+Exec=ego-lite %U
+Icon=ego-lite
+Terminal=false
+StartupNotify=true
+StartupWMClass=ego-lite
+Categories=Network;WebBrowser;
+Keywords=ego;agent;browser;web;automation;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;
