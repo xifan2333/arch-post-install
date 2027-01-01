@@ -25,6 +25,20 @@ fzf = "latest"
 "github:qwerprog/bili-tools" = "latest"
 "github:thisisgm/flea" = "latest"
 "github:wrong-nebula/sculta" = "latest"
+"http:ego-lite" = { version = "0.6.6.20", url = "https://drive.usercontent.google.com/download?id=1pPHaSjE_oBheY9brM7azxIC8boeFbkje&export=download&confirm=t", checksum = "sha256:46adf7eccbb155c718f5c4da1ea2d66913ed413011565139af7601af5d79d0b0", size = "170695621", format = "raw", postinstall = '''
+set -euo pipefail
+d="$MISE_TOOL_INSTALL_PATH"
+rpm=$(find "$d" -maxdepth 1 -type f ! -name '.mise*' -print -quit)
+[ -n "$rpm" ] || { echo "ego-lite: downloaded RPM not found in $d" >&2; exit 1; }
+bsdtar -xf "$rpm" -C "$d" --no-same-owner ./opt/citrolabs/ego-lite
+rm -f "$rpm"
+chmod 0755 "$d/opt/citrolabs/ego-lite/chrome-sandbox"
+mkdir -p "$d/bin"
+ln -sfn ../opt/citrolabs/ego-lite/ego-wrapper "$d/bin/ego-lite"
+ln -sfn ../opt/citrolabs/ego-lite/ego-browser "$d/bin/ego-browser"
+ln -sfn ../opt/citrolabs/ego-lite/ego-browser-mcp "$d/bin/ego-browser-mcp"
+mise reshim
+''' }
 gitleaks = "latest"
 go = "latest"
 gradle = "latest"
