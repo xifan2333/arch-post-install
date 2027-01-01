@@ -253,7 +253,7 @@ mise run fonts
 | `Super+Return`          | 打开超轻量 Wayland 终端 (`ftty`)                       |
 | `Super+Space` / `Super+D` | 应用启动器 (`fuzzel`)                                  |
 | `Super+Shift+E`         | 终端文件管理器 (`yazi`)                                |
-| `Super+B`               | 打开网页浏览器 (`chromium`)                            |
+| `Super+B`               | 打开网页浏览器 (`ego-lite`)                            |
 | `Super+N` / `Super+Ctrl+W` | Wi-Fi 与网络控制菜单 (`arch-net-menu`)                |
 | `Super+Escape`          | 屏幕锁屏 (`hyprlock`)                                  |
 | `Super+Q` / `Super+W`   | 关闭当前窗口                                           |

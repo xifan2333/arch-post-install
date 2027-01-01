@@ -17,7 +17,7 @@ paddy map normal "Super+Alt" Space toggle-focused-tags 2147483648
 paddy map normal Alt Space toggle-floating-views
 
 # Browser (B)
-paddy map normal Super B spawn uwsm app -t service -- "${BROWSER:-chromium}"
+paddy map normal Super B spawn uwsm app -t service -- "${BROWSER:-ego-lite}" --ozone-platform-hint=auto --enable-wayland-ime --wayland-text-input-version=3 --enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL --ignore-gpu-blocklist
 
 # File Manager (E)
 paddy map normal Super E spawn uwsm app -t service -- flea --gui
