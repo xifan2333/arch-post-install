@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=tg (Telegram)
+GenericName=Telegram terminal client
+Comment=Telegram TUI with keyboard shortcuts and clickable bot buttons
+Exec=ftty --app-id tg-cli --title "tg (Telegram)" -e tg
+Icon=utilities-terminal
+Terminal=false
+StartupNotify=true
+StartupWMClass=tg-cli
+Categories=Network;InstantMessaging;
+Keywords=Telegram;chat;messaging;bot;TUI;mouse;
